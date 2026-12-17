@@ -36,7 +36,7 @@ demoable and committed.
 | Phase | Deliverable | Status |
 |---|---|---|
 | **P0 — Core engine** | `kkb chat.txt` turns a WhatsApp export into a digest on the terminal. Parser, pre-filter, anonymiser, Bedrock extraction, date resolver, merge, digest. | ✅ |
-| **P1 — Cloud prototype** | React page on Amplify: upload export → see digest + notice cards. S3 + Lambda + DynamoDB behind API Gateway, deployed with SAM. | ⬜ |
+| **P1 — Cloud prototype** | React page on Amplify: upload export → see digest + notice cards. S3 + Lambda + DynamoDB behind API Gateway, deployed with SAM. | ✅ |
 | **P2 — Calendar** | "Add to calendar" `.ics` per notice and for the whole digest. | ⬜ |
 | **P3 — Hindi voice** | Polly (Kajal, `hi-IN`) reads the digest aloud; audio player on the page. | ⬜ |
 | **P4 — Evaluation** | Labelled synthetic chat; precision / recall / date-accuracy numbers in the README. | ⬜ |
@@ -108,8 +108,14 @@ flowchart TB
 
 ### Why asynchronous upload processing
 API Gateway HTTP APIs time out at 30 s. A 400-message export can take longer than that once Bedrock is involved.
-So the browser uploads straight to S3 with a presigned URL, the S3 event triggers `process_export`
-(up to 5 min Lambda timeout), and the page polls `GET /jobs/{id}` every 2 s until the job is `DONE`.
+So the browser uploads straight to S3 with a **presigned POST** (it enforces the 5 MB limit, which a presigned PUT
+cannot), the S3 event triggers `process_export` (10 min Lambda timeout), and the page polls `GET /jobs/{id}` every
+2 s until the job is `DONE`. While it runs, `process_export` writes a `progress` field (stage, messages kept,
+Bedrock chunks done) so the page shows real progress. Bedrock chunks run 4 at a time (`LLM_PARALLEL`): the
+400-message sample takes about 23 s end to end in Lambda.
+
+`process_export` never raises: a bad export is stored as `FAILED` with a readable message, and Lambda retries are
+off, so a broken file is not processed three times. The raw upload is deleted as soon as the job finishes.
 
 ---
 
@@ -306,13 +312,24 @@ Kaam-Ki-Baat/
 │   │   │   ├── digest.py
 │   │   │   ├── pipeline.py      # runs steps 1–7
 │   │   │   └── cli.py           # python -m kkb.cli chat.txt
-│   │   ├── handlers/            # thin Lambda entry points
-│   │   │   ├── create_upload.py
-│   │   │   ├── process_export.py
-│   │   │   └── get_job.py
-│   │   └── requirements.txt     # runtime deps (boto3 is already in Lambda)
-│   └── tests/                   # pytest: parser, prefilter, dates, merge (no AWS needed)
-├── web/                         # React + Vite + TypeScript, hosted on Amplify
+│   │   └── handlers/            # thin Lambda entry points (no extra dependencies: boto3 is in Lambda)
+│   │       ├── common.py        # DynamoDB table, Decimal conversion, JSON responses
+│   │       ├── create_upload.py # POST /uploads -> job + presigned S3 POST
+│   │       ├── process_export.py# S3 event -> pipeline -> DynamoDB
+│   │       └── get_job.py       # GET /jobs/{id}
+│   └── tests/                   # pytest: parser, prefilter, dates, merge, digest, handlers (no AWS needed)
+├── web/                         # React + Vite + TypeScript, hosted on Amplify Gen 3
+│   ├── amplify.jsonc            # Amplify app "kaam-ki-baat": npm ci, npm run build, dist/, SPA fallback
+│   ├── public/samples/          # copy of the sample chat for the "try a sample" button
+│   └── src/
+│       ├── api.ts               # POST /uploads, S3 upload, GET /jobs polling; types
+│       ├── i18n.ts              # every UI string in English and Hindi
+│       ├── format.ts            # IST dates, "Today/Tomorrow", category icons
+│       ├── App.tsx              # upload -> progress -> results; ?job=<id> links
+│       └── components/          # Upload, Working, Results, NoticeCard
+├── scripts/
+│   ├── make_sample_chat.py      # regenerates the synthetic chat
+│   └── e2e_upload.py            # end-to-end check of the deployed API
 ├── data/
 │   ├── samples/                 # synthetic December society chat (committed)
 │   └── private/                 # real exports — git-ignored, never committed
@@ -419,19 +436,34 @@ aws bedrock list-foundation-models --region us-east-1 --by-provider qwen --query
 If the classic API ever opens for your account (`aws bedrock-runtime converse … ` stops saying *Operation not
 allowed*), `LLM_PROVIDER=bedrock-converse` uses it instead.
 
-### Step 6 — P1 deploy (after P0 works locally; commands come with the SAM template)
+### Step 6 — P1 backend deploy (SAM)
 ```bash
 cd backend
-sam build                    # packages the Lambdas + dependencies
-sam deploy --guided          # first time: creates the stack, saves answers to samconfig.toml
-# later deploys: sam deploy
+sam build                    # copies src/ (kkb + handlers); no extra dependencies, boto3 is in Lambda
+sam deploy                   # stack "kkb" in ap-south-1 (settings in samconfig.toml)
+python ../scripts/e2e_upload.py <ApiUrl>   # same flow as the web page, prints the digest
 ```
-The outputs print `ApiUrl`. It goes into `VITE_API_URL`.
+The outputs print `ApiUrl`. It goes into `VITE_API_URL`. Logs: `sam logs --stack-name kkb -n ProcessExportFunction --tail`.
 
-### Step 7 — Amplify Hosting for the React app (console, one time)
-Amplify console → **Create new app** → GitHub → repo `Kaam-Ki-Baat`, branch `main` → tick
-**"My app is a monorepo"**, app root `web` → add env var `VITE_API_URL` → deploy. Every push to `main`
-redeploys the site.
+Once the site has its Amplify URL, CORS can be narrowed from `*` to it:
+`sam deploy --parameter-overrides AllowedOrigin=https://kaam-ki-baat.amplify.app` (local `npm run dev` then needs `*` again).
+
+### Step 7 — Web app on AWS Amplify Gen 3 (CLI)
+Run every `aws amplifygen3` command **from `web/`**: it uploads and builds the current folder and takes the app name
+from the `amplify.jsonc` there. Run from the repo root, `create` makes a second app named after the folder
+(`winterhacks`) and writes a root `amplify.jsonc`, and `deploy` fails with
+`npm error enoent Could not read package.json` (it happened once; fix: delete that `amplify.jsonc`,
+`aws amplifygen3 app delete --app winterhacks --yes`, then redo the steps below from `web/`).
+```bash
+cd web
+aws amplifygen3 app list                     # checks credentials
+aws amplifygen3 create                       # reads amplify.jsonc: app "kaam-ki-baat", Vite build, output dist/
+aws amplifygen3 var set VITE_API_URL <ApiUrl> -e preview -e production   # inlined at build time
+aws amplifygen3 deploy                       # uploads web/, builds on Amplify, prints the preview URL
+aws amplifygen3 deploy -e production         # once preview looks right
+```
+`deploy` uploads the folder as it is on disk (minus `.gitignore`d paths) and runs `npm ci && npm run build`
+on Amplify. To redeploy on every push instead: `aws amplifygen3 app edit --git . --git-branch main`.
 
 Steps for P3 (Polly) and P5 (Telegram, Scheduler, SSM) will be added to this runbook when we get there.
 

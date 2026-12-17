@@ -1,0 +1,164 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Kaam Ki Baat - WhatsApp society-group export -> the few notices that matter (EN + HI).
+  Browser uploads to S3 with a presigned POST; the S3 event runs the pipeline in Lambda
+  (Amazon Bedrock via bedrock-mantle); the page polls the job in DynamoDB.
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: qwen.qwen3-next-80b-a3b-instruct
+  BedrockRegion:
+    Type: String
+    Default: us-east-1
+    Description: Region of the bedrock-mantle endpoint (the rest of the stack can live elsewhere)
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Web origin allowed by CORS (e.g. https://main.xxxx.amplifyapp.com), or * while developing
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    CodeUri: src/
+    MemorySize: 512
+    Timeout: 10
+    LoggingConfig:
+      LogFormat: Text
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref JobsTable
+
+Resources:
+  # ------------------------------------------------------------------ storage
+  UploadBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      # Fixed name so the function policy can reference it without a circular dependency.
+      BucketName: !Sub "${AWS::StackName}-uploads-${AWS::AccountId}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          - Id: delete-raw-chats-after-1-day
+            Status: Enabled
+            Prefix: uploads/
+            ExpirationInDays: 1
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [POST]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            AllowedHeaders: ["*"]
+            MaxAge: 3000
+
+  JobsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: PK, AttributeType: S }
+        - { AttributeName: SK, AttributeType: S }
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  # ------------------------------------------------------------------ API
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  CreateUploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: POST /uploads - new job + presigned S3 POST
+      Handler: handlers.create_upload.handler
+      Environment:
+        Variables:
+          UPLOAD_BUCKET: !Sub "${AWS::StackName}-uploads-${AWS::AccountId}"
+      Policies:
+        - DynamoDBWritePolicy: { TableName: !Ref JobsTable }
+        - S3WritePolicy: { BucketName: !Sub "${AWS::StackName}-uploads-${AWS::AccountId}" }
+      Events:
+        Upload:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: POST, Path: /uploads }
+
+  GetJobFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: GET /jobs/{jobId} - status, digest and notices
+      Handler: handlers.get_job.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref JobsTable }
+      Events:
+        Job:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: GET, Path: "/jobs/{jobId}" }
+
+  ProcessExportFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: S3 upload -> parse, filter, anonymise, Bedrock extract, dates, merge, digest -> DynamoDB
+      Handler: handlers.process_export.handler
+      Timeout: 600
+      MemorySize: 1024
+      Environment:
+        Variables:
+          LLM_PROVIDER: bedrock
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !Ref BedrockRegion
+          LLM_CHUNK_SIZE: "40"
+          LLM_PARALLEL: "4"
+          DIGEST_HORIZON_HOURS: "48"
+          DIGEST_LIMIT: "6"
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref JobsTable }
+        - S3CrudPolicy: { BucketName: !Sub "${AWS::StackName}-uploads-${AWS::AccountId}" }
+        - Statement:
+            - Sid: BedrockMantleInference
+              Effect: Allow
+              Action: bedrock-mantle:CreateInference
+              Resource: !Sub "arn:aws:bedrock-mantle:${BedrockRegion}:${AWS::AccountId}:project/*"
+      Events:
+        Uploaded:
+          Type: S3
+          Properties:
+            Bucket: !Ref UploadBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - { Name: prefix, Value: uploads/ }
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the web app (VITE_API_URL)
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
+  UploadBucketName:
+    Value: !Ref UploadBucket
+  JobsTableName:
+    Value: !Ref JobsTable
+  ProcessExportFunctionName:
+    Value: !Ref ProcessExportFunction

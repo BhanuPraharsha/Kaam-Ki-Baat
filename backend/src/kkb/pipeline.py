@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -59,14 +60,23 @@ def run(
     as_of: datetime | None = None,
     horizon_hours: int = 48,
     chunk_size: int | None = None,
+    progress: Callable[..., None] | None = None,
 ) -> Result:
+    """`progress(stage, **info)` is called as the job moves on (used by the Lambda to update the UI)."""
+    report = progress or (lambda stage, **info: None)
     chunk_size = chunk_size or int(os.environ.get("LLM_CHUNK_SIZE", 40))
     messages = parse_export(data, filename)
     if not messages:
         raise ValueError("no WhatsApp messages found; is this a chat export .txt or .zip?")
     filtered = prefilter(messages)
     candidates = Anonymiser().apply(filtered.kept)
-    notices, extract_stats = extract_notices(candidates, provider, chunk_size=chunk_size)
+    report("extracting", messages=len(messages), kept=len(filtered.kept), chunks_done=0,
+           chunks_total=-(-len(candidates) // chunk_size))
+    notices, extract_stats = extract_notices(
+        candidates, provider, chunk_size=chunk_size,
+        on_chunk=lambda done, total: report("extracting", chunks_done=done, chunks_total=total),
+    )
+    report("merging")
 
     ts_by_id = {m.id: m.ts for m in messages}
     for n in notices:

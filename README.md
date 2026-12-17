@@ -118,6 +118,31 @@ kkb ../data/samples/society_dec.txt --as-of 2026-12-18T08:00   # digest as of an
 To try it on your own group: in WhatsApp open the group → ⋮ → **More → Export chat → Without media**,
 save the file in `data/private/` (git-ignored) and run `kkb ../data/private/<file>.txt`.
 
+### Deploy to AWS (backend: SAM, web: Amplify)
+
+Needs the AWS SAM CLI and Node.js 22+. The stack goes to `ap-south-1`; Bedrock calls go to `us-east-1`.
+
+```bash
+# 1. Backend: S3 + 3 Lambdas + DynamoDB + HTTP API
+cd backend
+sam build && sam deploy                      # prints ApiUrl
+python ../scripts/e2e_upload.py <ApiUrl>     # end-to-end check with the sample chat
+
+# 2. Web app on AWS Amplify (Gen 3) — run every amplifygen3 command from web/
+cd ../web
+npm ci && npm run build                      # optional local check
+aws amplifygen3 create                       # creates the app "kaam-ki-baat" from web/amplify.jsonc
+aws amplifygen3 var set VITE_API_URL <ApiUrl> -e preview -e production
+aws amplifygen3 deploy                       # preview URL
+aws amplifygen3 deploy -e production         # https://kaam-ki-baat.amplify.app
+```
+
+> **Run the Amplify commands inside `web/`.** Amplify uploads and builds the folder you run them from. From the
+> repo root, `create` makes a second app named after the folder and `deploy` fails with
+> `npm error enoent Could not read package.json`. Check that `deploy` prints `Deploying to App "kaam-ki-baat"`.
+
+Local web development: `cp web/.env.example web/.env.local`, then `cd web && npm run dev`.
+
 ### Configuration (`backend/.env`)
 
 | Variable | Default | Meaning |
@@ -135,7 +160,7 @@ save the file in `data/private/` (git-ignored) and run `kkb ../data/private/<fil
 
 - `data/samples/society_dec.txt` — 400-message synthetic December chat (Android export format). All names, flats and numbers are invented. Regenerate with `python scripts/make_sample_chat.py`.
 - `data/samples/society_dec.labels.json` — the 10 notices a correct system should find, including repeats, a cancellation, a postponement and the expected digest items.
-- `backend/tests/` — 42 unit tests: parser formats, pre-filter, anonymiser, Hinglish date phrases, merge rules (including *"AGM postponed must not cancel the Christmas party"*), digest rendering.
+- `backend/tests/` — 45 unit tests: parser formats, pre-filter, anonymiser, Hinglish date phrases, merge rules (including *"AGM postponed must not cancel the Christmas party"*), digest rendering, Lambda handler helpers.
 
 On the sample chat with the default model, all 10 labelled notices are found with the right dates and
 status, and the digest matches the expected items. The full notice list also contains a few low-value
@@ -147,12 +172,15 @@ items (e.g. residents' complaints about AQI); none of them reach the digest.
 
 ```
 backend/
+  template.yaml   AWS SAM: S3, Lambda, DynamoDB, HTTP API
   src/kkb/        core engine (parser, prefilter, anonymise, extractor, dates, merge, digest, pipeline, cli)
+  src/handlers/   Lambda entry points: create_upload, process_export, get_job
   tests/          pytest unit tests
   .env.example    configuration template
+web/              React + Vite + TypeScript upload page (Amplify Gen 3: amplify.jsonc)
 data/samples/     synthetic chat + expected notices
 docs/             ARCHITECTURE.md
-scripts/          sample-chat generator
+scripts/          sample-chat generator, end-to-end API check
 ```
 
 ## Roadmap
@@ -160,7 +188,7 @@ scripts/          sample-chat generator
 | Phase | | Status |
 |---|---|---|
 | P0 | Core engine: export → digest on the command line, on Amazon Bedrock | ✅ done |
-| P1 | Cloud prototype: React upload page on Amplify → API Gateway → Lambda → S3 / DynamoDB | next |
+| P1 | Cloud prototype: React upload page on Amplify → API Gateway → Lambda → S3 / DynamoDB | ✅ done |
 | P2 | "Add to calendar" (`.ics`) for each notice | planned |
 | P3 | Hindi voice digest with Amazon Polly | planned |
 | P4 | Accuracy numbers against the labelled chat | planned |
@@ -169,6 +197,6 @@ scripts/          sample-chat generator
 ## Limitations
 
 - WhatsApp has no bot access to groups, so the input is an exported chat file (a live Telegram bot is planned).
-- The planned cloud version (P1) has no login: uploads will be deleted from S3 after 1 day and results kept for 7 days.
+- The web app has no login: anyone with a result link can open it. Uploads are deleted from S3 as soon as they are processed (1-day expiry as a backstop) and results are kept for 7 days.
 - Model output can be wrong. Dates are checked by code and flagged for review when the model and the code disagree, and cancellations need proof in the original message, but always check the original notice for anything important.
 

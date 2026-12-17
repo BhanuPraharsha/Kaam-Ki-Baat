@@ -16,6 +16,8 @@ import re
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from typing import Protocol
 
@@ -347,28 +349,49 @@ def _fix_kind(n: Notice, texts: dict[int, str]) -> None:
         n.kind = "cancellation"
 
 
+def _extract_chunk(chunk: list[Message], provider: Provider, n: int) -> list[dict] | None:
+    for attempt in (1, 2):
+        try:
+            return _cached_call(provider, SYSTEM_PROMPT, build_user_prompt(chunk))
+        except Exception as e:  # noqa: BLE001 - one bad chunk must not kill the job
+            log.warning("chunk %s attempt %s failed: %s", n, attempt, e)
+    return None
+
+
 def extract_notices(
-    messages: list[Message], provider: Provider, chunk_size: int = 40, min_confidence: float = 0.4
+    messages: list[Message],
+    provider: Provider,
+    chunk_size: int = 40,
+    min_confidence: float = 0.4,
+    parallel: int | None = None,
+    on_chunk: Callable[[int, int], None] | None = None,
 ) -> tuple[list[Notice], dict]:
-    """Run the model over messages in chunks. Returns (notices, stats)."""
-    notices: list[Notice] = []
-    stats = {"chunks": 0, "failed_chunks": 0, "raw_notices": 0, "seconds": 0.0}
+    """Run the model over messages in chunks. Returns (notices, stats).
+
+    Chunks are independent, so up to `parallel` (env LLM_PARALLEL, default 4) run at once; results are
+    still combined in chronological order. `on_chunk(done, total)` reports progress.
+    """
+    parallel = max(1, parallel or int(os.environ.get("LLM_PARALLEL", 4)))
+    chunks = [messages[i : i + chunk_size] for i in range(0, len(messages), chunk_size)]
+    stats = {"chunks": len(chunks), "failed_chunks": 0, "raw_notices": 0, "seconds": 0.0}
     t0 = time.monotonic()
-    for i in range(0, len(messages), chunk_size):
-        chunk = messages[i : i + chunk_size]
-        stats["chunks"] += 1
-        valid = {m.id for m in chunk}
-        raw: list[dict] | None = None
-        for attempt in (1, 2):
-            try:
-                raw = _cached_call(provider, SYSTEM_PROMPT, build_user_prompt(chunk))
-                break
-            except Exception as e:  # noqa: BLE001 - one bad chunk must not kill the job
-                log.warning("chunk %s attempt %s failed: %s", stats["chunks"], attempt, e)
+    results: list[list[dict] | None] = [None] * len(chunks)
+    done = 0
+    with ThreadPoolExecutor(max_workers=parallel) as pool:
+        futures = {pool.submit(_extract_chunk, c, provider, i + 1): i for i, c in enumerate(chunks)}
+        for fut in as_completed(futures):
+            results[futures[fut]] = fut.result()
+            done += 1
+            if on_chunk:
+                on_chunk(done, len(chunks))
+
+    notices: list[Notice] = []
+    for chunk, raw in zip(chunks, results):
         if raw is None:
             stats["failed_chunks"] += 1
             continue
         stats["raw_notices"] += len(raw)
+        valid = {m.id for m in chunk}
         texts = {m.id: m.text for m in chunk}
         for r in raw:
             n = clean_notice(r, valid)

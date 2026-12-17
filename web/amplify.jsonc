@@ -1,0 +1,11 @@
+{
+  // AWS Amplify Gen 3 hosting for the Kaam Ki Baat web app (static Vite build).
+  // The API URL is not set here: `aws amplifygen3 var set VITE_API_URL ...` (see README).
+  "name": "kaam-ki-baat",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  "spa_fallback": "/index.html"
+}
