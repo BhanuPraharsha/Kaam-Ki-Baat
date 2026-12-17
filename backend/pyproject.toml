@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kkb"
+version = "0.1.0"
+description = "Kaam Ki Baat: the few notices that matter in a noisy society WhatsApp group"
+requires-python = ">=3.12"
+dependencies = ["boto3"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+kkb = "kkb.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["kkb*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

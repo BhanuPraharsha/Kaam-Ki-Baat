@@ -1,1 +1,174 @@
-# Kaam-Ki-Baat
+# Kaam Ki Baat — काम की बात
+
+**The few messages that matter in a 400-message society WhatsApp group.**
+
+Upload a WhatsApp export from your housing society's residents' group and get back a short digest of
+the notices that actually affect you — water and power cuts, lift maintenance, GRAP restrictions,
+school timing changes, event and payment deadlines — with correct dates, in **English and Hindi**.
+
+Built on AWS for **WeMakeDevs Winter Hacks 2026** (AWS Builder Center), Dec 17–20, 2026.
+
+---
+
+## The problem
+
+> A resident in Gurugram misses *"kal subah 10 se 2 paani nahi aayega"* because it was buried between
+> 200 good-morning and Merry-Christmas forwards.
+
+Winter makes this worse from both sides. The groups fill up with Christmas, New Year and Lohri greetings
+and fog photos — and at the same time the notices that matter multiply: GRAP stage changes and
+construction bans, school timing changes for fog, water and power cuts, PNG safety checks, society
+events with RSVP and payment deadlines. The people hit hardest are often elderly parents who can't
+scroll through hundreds of messages.
+
+## What it does
+
+From a 400-message synthetic December society chat (`data/samples/society_dec.txt`):
+
+```
+400 messages -> 184 kept by filter -> 14 notices -> 6 in digest
+
+Kaam Ki Baat: 6 thing(s) for the next 2 days
+1. Today — GRAP Stage 4 imposed: No construction or renovation work. Inform contractors; no construction or renovation work allowed
+2. Tomorrow (Fri 18 Dec), 10 AM–1 PM — Tower B: Lift No. 2 Tower B maintenance. Use Lift No. 1
+3. Tomorrow (Fri 18 Dec), 10 AM–2 PM — Tower A, B: Water supply shut off in Towers A and B. Store water overnight
+4. CANCELLED: Tomorrow (Fri 18 Dec), 10 AM–5 PM — Tower D: IGL PNG safety check in Tower D
+5. Sat 19 Dec, 11 AM–3 PM — Power shutdown for transformer maintenance. DG backup available only for lifts and common areas
+6. Sun 20 Dec — Q3 maintenance dues deadline. Pay via society app before deadline to avoid ₹200 late fee.
+
+काम की बात: अगले 2 दिनों की 6 ज़रूरी बातें
+3. कल सुबह 10 बजे से दोपहर 2 बजे तक — टावर A, B: टॉवर A और B में पानी बंद। रात को पानी भर कर रख लें
+4. रद्द: कल सुबह 10 बजे से शाम 5 बजे तक — टावर D: आईजीएल पीएनजी सुरक्षा जांच टावर डी में
+...
+```
+
+What's going on in that output:
+
+- **Noise removed before any model call** — 54% of messages (greetings, media, deleted messages, emoji, links) are dropped by cheap rules.
+- **Repeats merged** — the water-cut notice was posted three times (office notice, a resident's forward, an evening reminder); it appears once.
+- **Cancellations applied** — *"IGL ka kal ka visit cancel ho gaya hai"* cancels the earlier PNG safety-check notice, and the digest says so.
+- **Hinglish dates resolved by code** — *"kal subah 10 se 2"*, *"parso 11 se dopahar 3"*, *"Friday 10 am se 1 pm"* are turned into exact times relative to *when each message was sent*.
+- **Privacy** — names become "Resident N" and phone numbers / UPI IDs are masked before anything is sent to the model.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["WhatsApp export<br/>.txt / .zip"] --> B["1. Parse"]
+    B --> C["2. Pre-filter<br/>rules drop noise"]
+    C --> D["3. Anonymise"]
+    D --> E["4. Extract notices<br/>Amazon Bedrock"]
+    E --> F["5. Resolve + check dates<br/>code decides"]
+    F --> G["6. Merge repeats,<br/>updates, cancellations"]
+    G --> H["7. Digest<br/>English + Hindi"]
+```
+
+| Step | Module | What it does |
+|---|---|---|
+| Parse | `parser.py` | Android and iOS export formats, multi-line messages, system lines, `.zip` exports |
+| Pre-filter | `prefilter.py` | Drops greetings, media, deleted, emoji-only and link-only messages; anything with a notice signal (*paani, bijli, band, kal, 10 se 2, GRAP, dues…*) is always kept |
+| Anonymise | `anonymise.py` | Names → `Resident N`, flat numbers kept (they say which tower is affected), phones / emails / UPI IDs masked |
+| Extract | `extractor.py` | Amazon Bedrock with a JSON-schema response: category, kind (announcement / update / cancellation / reminder), English and Hindi title, the exact time phrase, affected towers, action to take |
+| Dates | `dates.py` | Deterministic Hinglish resolver (*aaj, kal, parso, subah, dopahar, shaam, raat, somvar…ravivar, 24 Dec, 24/12, 10 se 2, … tak*). The model's reading and the code's reading are compared: `confirmed`, `inferred` or `needs_review` |
+| Merge | `merge.py` | One notice per real event. A cancellation only counts if the original message says so, and only applies to the matching event |
+| Digest | `digest.py` | Upcoming items first, then cancellations and deadlines; rendered from templates in English and Hindi |
+
+The full design — data model, API, sequence diagrams, security — is in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+
+## AWS
+
+| Service | Used for | Status |
+|---|---|---|
+| **Amazon Bedrock** | Notice extraction with `qwen.qwen3-next-80b-a3b-instruct` via Bedrock's OpenAI-compatible endpoint (`bedrock-mantle`), SigV4-signed with normal AWS credentials | ✅ working |
+| AWS Lambda | Runs the pipeline | P1 |
+| Amazon S3 | Uploaded exports (deleted after 1 day), generated audio | P1 |
+| Amazon DynamoDB | Jobs, notices, digests | P1 |
+| Amazon API Gateway | API for the web app | P1 |
+| AWS Amplify Hosting | React web app | P1 |
+| AWS SAM | Infrastructure as code | P1 |
+| Amazon Polly | Hindi voice digest (Kajal, `hi-IN`) | P3 |
+| Amazon EventBridge Scheduler | 8 PM daily digest for live groups | P5 |
+
+**Why `bedrock-mantle`?** Our new AWS account started with zero quota on Bedrock's classic runtime API
+(every `Converse` call returned *"Operation not allowed"*, and AWS declined the increase). Bedrock's
+OpenAI-compatible endpoint has separate quotas and serves the same model catalog, so the app uses it.
+The classic API is still supported (`LLM_PROVIDER=bedrock-converse`) for accounts where it is open.
+
+## Getting started
+
+**Requirements:** Python 3.12+, AWS credentials with access to Bedrock (`bedrock-mantle:CreateInference`
+in `us-east-1`; AWS's managed policy `AmazonBedrockMantleInferenceAccess` covers it).
+
+```bash
+git clone https://github.com/BhanuPraharsha/Kaam-Ki-Baat.git
+cd Kaam-Ki-Baat
+python -m venv .venv && source .venv/bin/activate   # fish: source .venv/bin/activate.fish
+pip install -e "backend[dev]"
+
+cp backend/.env.example backend/.env                # then edit if needed
+aws sts get-caller-identity                         # check your AWS credentials work
+
+cd backend
+pytest -q                                           # unit tests (no AWS needed)
+kkb ../data/samples/society_dec.txt                 # digest for the sample chat
+kkb ../data/samples/society_dec.txt --json          # full result as JSON
+kkb ../data/samples/society_dec.txt --as-of 2026-12-18T08:00   # digest as of another time
+```
+
+To try it on your own group: in WhatsApp open the group → ⋮ → **More → Export chat → Without media**,
+save the file in `data/private/` (git-ignored) and run `kkb ../data/private/<file>.txt`.
+
+### Configuration (`backend/.env`)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LLM_PROVIDER` | `bedrock` | `bedrock` (OpenAI-compatible endpoint), `bedrock-converse` (classic API) or `none` (skip the model) |
+| `BEDROCK_MODEL_ID` | `qwen.qwen3-next-80b-a3b-instruct` | Any model on the Bedrock endpoint |
+| `BEDROCK_REGION` | `us-east-1` | Region of the Bedrock endpoint |
+| `AWS_REGION` | `ap-south-1` | Region for the rest of the stack |
+| `LLM_CHUNK_SIZE` | `40` | Messages per model call |
+| `DIGEST_HORIZON_HOURS` | `48` | How far ahead the digest looks |
+| `DIGEST_LIMIT` | `6` | Maximum lines in the digest |
+| `LLM_CACHE_DIR` | unset | Development only: reuse model answers for identical prompts |
+
+## Sample data and testing
+
+- `data/samples/society_dec.txt` — 400-message synthetic December chat (Android export format). All names, flats and numbers are invented. Regenerate with `python scripts/make_sample_chat.py`.
+- `data/samples/society_dec.labels.json` — the 10 notices a correct system should find, including repeats, a cancellation, a postponement and the expected digest items.
+- `backend/tests/` — 42 unit tests: parser formats, pre-filter, anonymiser, Hinglish date phrases, merge rules (including *"AGM postponed must not cancel the Christmas party"*), digest rendering.
+
+On the sample chat with the default model, all 10 labelled notices are found with the right dates and
+status, and the digest matches the expected items. The full notice list also contains a few low-value
+items (e.g. residents' complaints about AQI); none of them reach the digest.
+
+**Real chats never go in the repository.** `data/private/`, `.env` files and the model cache are git-ignored.
+
+## Repository layout
+
+```
+backend/
+  src/kkb/        core engine (parser, prefilter, anonymise, extractor, dates, merge, digest, pipeline, cli)
+  tests/          pytest unit tests
+  .env.example    configuration template
+data/samples/     synthetic chat + expected notices
+docs/             ARCHITECTURE.md
+scripts/          sample-chat generator
+```
+
+## Roadmap
+
+| Phase | | Status |
+|---|---|---|
+| P0 | Core engine: export → digest on the command line, on Amazon Bedrock | ✅ done |
+| P1 | Cloud prototype: React upload page on Amplify → API Gateway → Lambda → S3 / DynamoDB | next |
+| P2 | "Add to calendar" (`.ics`) for each notice | planned |
+| P3 | Hindi voice digest with Amazon Polly | planned |
+| P4 | Accuracy numbers against the labelled chat | planned |
+| P5 | Telegram group bot with an 8 PM digest (EventBridge Scheduler) | planned |
+
+## Limitations
+
+- WhatsApp has no bot access to groups, so the input is an exported chat file (a live Telegram bot is planned).
+- The planned cloud version (P1) has no login: uploads will be deleted from S3 after 1 day and results kept for 7 days.
+- Model output can be wrong. Dates are checked by code and flagged for review when the model and the code disagree, and cancellations need proof in the original message, but always check the original notice for anything important.
+

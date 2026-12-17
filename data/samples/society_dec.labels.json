@@ -1,0 +1,130 @@
+{
+  "as_of": "2026-12-17T21:30",
+  "messages": 400,
+  "notices": [
+    {
+      "key": "water_cd_16",
+      "category": "water",
+      "area": "C, D",
+      "start": "2026-12-16T10:00",
+      "end": "2026-12-16T14:00",
+      "status": "active",
+      "in_digest": false,
+      "source_message_ids": [
+        15
+      ]
+    },
+    {
+      "key": "agm_20",
+      "category": "event",
+      "area": "",
+      "start": "2026-12-20T11:00",
+      "end": null,
+      "status": "cancelled",
+      "in_digest": false,
+      "source_message_ids": [
+        75,
+        369
+      ]
+    },
+    {
+      "key": "dues_20",
+      "category": "payment",
+      "area": "",
+      "start": "2026-12-20T00:00",
+      "end": null,
+      "status": "active",
+      "in_digest": true,
+      "source_message_ids": [
+        95
+      ]
+    },
+    {
+      "key": "png_d_18",
+      "category": "gas",
+      "area": "D",
+      "start": "2026-12-18T10:00",
+      "end": "2026-12-18T17:00",
+      "status": "cancelled",
+      "in_digest": true,
+      "source_message_ids": [
+        176,
+        381
+      ]
+    },
+    {
+      "key": "grap4",
+      "category": "air_quality_grap",
+      "area": "",
+      "start": "2026-12-17T00:00",
+      "end": null,
+      "status": "active",
+      "in_digest": false,
+      "source_message_ids": [
+        231
+      ]
+    },
+    {
+      "key": "xmas_party",
+      "category": "event",
+      "area": "",
+      "start": "2026-12-24T19:00",
+      "end": null,
+      "status": "active",
+      "in_digest": false,
+      "source_message_ids": [
+        237
+      ]
+    },
+    {
+      "key": "school_fog",
+      "category": "school",
+      "area": "",
+      "start": "2026-12-17T09:30",
+      "end": null,
+      "status": "active",
+      "in_digest": false,
+      "source_message_ids": [
+        252
+      ]
+    },
+    {
+      "key": "lift_b_18",
+      "category": "lift",
+      "area": "B",
+      "start": "2026-12-18T10:00",
+      "end": "2026-12-18T13:00",
+      "status": "active",
+      "in_digest": true,
+      "source_message_ids": [
+        307
+      ]
+    },
+    {
+      "key": "water_ab_18",
+      "category": "water",
+      "area": "A, B",
+      "start": "2026-12-18T10:00",
+      "end": "2026-12-18T14:00",
+      "status": "active",
+      "in_digest": true,
+      "source_message_ids": [
+        319,
+        343,
+        390
+      ]
+    },
+    {
+      "key": "power_19",
+      "category": "power",
+      "area": "",
+      "start": "2026-12-19T11:00",
+      "end": "2026-12-19T15:00",
+      "status": "active",
+      "in_digest": true,
+      "source_message_ids": [
+        326
+      ]
+    }
+  ]
+}
