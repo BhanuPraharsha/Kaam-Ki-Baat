@@ -1,7 +1,9 @@
 """End-to-end test of the deployed backend, the same flow the web page uses:
-POST /uploads -> POST the file to S3 (presigned) -> poll GET /jobs/{id} until DONE/FAILED.
+POST /uploads -> POST the file to S3 (presigned) -> poll GET /jobs/{id} until DONE/FAILED,
+then check the voice notes (P3) and the calendar file (P2).
 
-Usage: python scripts/e2e_upload.py <API_URL> [chat.txt]
+Usage (from any folder): python scripts/e2e_upload.py <API_URL> [chat.txt]
+Saves digest_hi.mp3, digest_en.mp3 and kaam-ki-baat.ics into ./e2e-out/ to listen to / import.
 """
 
 import json
@@ -28,7 +30,8 @@ def multipart(fields: dict, filename: str, content: bytes) -> tuple[bytes, str]:
 
 def main():
     api = sys.argv[1].rstrip("/")
-    path = Path(sys.argv[2] if len(sys.argv) > 2 else "data/samples/society_dec.txt")
+    default = Path(__file__).resolve().parent.parent / "data/samples/society_dec.txt"
+    path = Path(sys.argv[2]) if len(sys.argv) > 2 else default
     _, up = call(f"{api}/uploads", json.dumps({"filename": path.name}).encode(), {"content-type": "application/json"})
     job = up["jobId"]
     print("job", job)
@@ -49,6 +52,21 @@ def main():
     print(j["digest_en"], "\n")
     print(j["digest_hi"], "\n")
     print(len(j["notices"]), "notices")
+
+    out = Path("e2e-out")
+    out.mkdir(exist_ok=True)
+    audio = j.get("audio") or {}
+    print("\nP3 voice:", "OK" if set(audio) == {"hi", "en"} else f"MISSING ({sorted(audio)}) - check ProcessExportFunction logs")
+    for lang, url in audio.items():
+        with urllib.request.urlopen(url, timeout=30) as r:
+            data = r.read()
+        (out / f"digest_{lang}.mp3").write_bytes(data)
+        print(f"  {lang}: {len(data) // 1024} KB -> {out / f'digest_{lang}.mp3'}")
+
+    with urllib.request.urlopen(f"{api}/jobs/{job}/calendar.ics?lang=hi", timeout=30) as r:
+        ics = r.read().decode()
+    (out / "kaam-ki-baat.ics").write_text(ics, newline="")
+    print(f"P2 calendar: {ics.count('BEGIN:VEVENT')} events -> {out / 'kaam-ki-baat.ics'}")
 
 
 if __name__ == "__main__":

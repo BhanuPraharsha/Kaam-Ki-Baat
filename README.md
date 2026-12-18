@@ -8,6 +8,9 @@ school timing changes, event and payment deadlines — with correct dates, in **
 
 Built on AWS for **WeMakeDevs Winter Hacks 2026** (AWS Builder Center), Dec 17–20, 2026.
 
+**Try it:** https://preview-iise--kaam-ki-baat.amplify.app — press *"Try a sample December society chat"* if you
+don't have an export handy.
+
 ---
 
 ## The problem
@@ -76,7 +79,7 @@ flowchart LR
 | Parse | `parser.py` | Android and iOS export formats, multi-line messages, system lines, `.zip` exports |
 | Pre-filter | `prefilter.py` | Drops greetings, media, deleted, emoji-only and link-only messages; anything with a notice signal (*paani, bijli, band, kal, 10 se 2, GRAP, dues…*) is always kept |
 | Anonymise | `anonymise.py` | Names → `Resident N`, flat numbers kept (they say which tower is affected), phones / emails / UPI IDs masked |
-| Extract | `extractor.py` | Amazon Bedrock with a JSON-schema response: category, kind (announcement / update / cancellation / reminder), English and Hindi title, the exact time phrase, affected towers, action to take |
+| Extract | `extractor.py` | Amazon Bedrock with a JSON-schema response: category, kind (announcement / update / cancellation / reminder), English and Hindi title, the exact time phrase, affected towers, action to take, and exact quotes that code uses to find the source messages |
 | Dates | `dates.py` | Deterministic Hinglish resolver (*aaj, kal, parso, subah, dopahar, shaam, raat, somvar…ravivar, 24 Dec, 24/12, 10 se 2, … tak*). The model's reading and the code's reading are compared: `confirmed`, `inferred` or `needs_review` |
 | Merge | `merge.py` | One notice per real event. A cancellation only counts if the original message says so, and only applies to the matching event |
 | Digest | `digest.py` | Upcoming items first, then cancellations and deadlines; rendered from templates in English and Hindi. Things already in effect only count if posted in the last 3 days |
@@ -171,11 +174,40 @@ Local web development: `cp web/.env.example web/.env.local`, then `cd web && npm
 
 - `data/samples/society_dec.txt` — 400-message synthetic December chat (Android export format). All names, flats and numbers are invented. Regenerate with `python scripts/make_sample_chat.py`.
 - `data/samples/society_dec.labels.json` — the 10 notices a correct system should find, including repeats, a cancellation, a postponement and the expected digest items.
-- `backend/tests/` — 57 unit tests: parser formats, pre-filter, anonymiser, Hinglish date phrases, merge rules (including *"AGM postponed must not cancel the Christmas party"*), digest rendering and timeline (old notices stay out), calendar files, spoken text, Lambda handlers.
+- `backend/tests/` — 60 unit tests: parser formats, pre-filter, anonymiser, Hinglish date phrases, merge rules (including *"AGM postponed must not cancel the Christmas party"*), quote → message lookup, digest rendering and timeline (old notices stay out), calendar files, spoken text, scoring, Lambda handlers.
 
-On the sample chat with the default model, all 10 labelled notices are found with the right dates and
-status, and the digest matches the expected items. The full notice list also contains a few low-value
-items (e.g. residents' complaints about AQI); none of them reach the digest.
+### Accuracy (P4)
+
+`python scripts/evaluate.py --markdown` runs the whole pipeline on the sample chat and scores it against the
+labels. A found notice matches a labelled one when they cite the same source message.
+
+| Metric | Result |
+|---|---|
+| Notices found (recall) | **100%** (10 of 10) |
+| Notices that are real (precision) | **77%** (10 of 13) |
+| Correct category / date / status / area | 100% / 100% / 100% / 100% |
+| Digest: right items shown (precision / recall) | 83% / 100% |
+| Noise removed before the model | 54% of messages, no labelled notice lost (14/14) |
+| Every source quote found in the chat | 100% (no notice without evidence) |
+| Time | 20.6 s for 400 messages |
+
+Live run on 2026-12-19, `qwen.qwen3-next-80b-a3b-instruct` on Amazon Bedrock. Model answers vary a little from
+run to run.
+
+What the numbers hide, honestly:
+
+- **The 3 extra notices** are residents' observations ("AQI above 400", "lift 1 is noisy", twice). They are
+  listed under *Earlier* and never reach the digest.
+- **The one digest miss** is "GRAP Stage 4 in force from today": the label (written before the system) says
+  it should not be in the 2-day digest; the system shows it because it was posted the evening before. We kept
+  the label as written.
+- **Evaluation found a real bug, now fixed by design:** the model sometimes copied a neighbouring message
+  number (the GRAP notice pointed at a "winter sale" ad; "AGM postponed" pointed at an unrelated message, so it
+  was read as an update instead of a cancellation). Now the model never sees message numbers: it quotes a few
+  exact words from each source message and **code finds the message**. A notice whose quotes are not in the
+  chat is dropped. First live run with message numbers: recall 90%, precision 64% (GRAP pointed at the ad);
+  with quotes: recall 100%, precision 77%.
+- One labelled chat of 400 messages is a small test set; numbers on real groups will be lower.
 
 **Real chats never go in the repository.** `data/private/`, `.env` files and the model cache are git-ignored.
 
@@ -191,7 +223,7 @@ backend/
 web/              React + Vite + TypeScript upload page (Amplify Gen 3: amplify.jsonc)
 data/samples/     synthetic chat + expected notices
 docs/             ARCHITECTURE.md
-scripts/          sample-chat generator, end-to-end API check
+scripts/          sample-chat generator, end-to-end API check, accuracy evaluation
 ```
 
 ## Roadmap
@@ -202,7 +234,7 @@ scripts/          sample-chat generator, end-to-end API check
 | P1 | Cloud prototype: React upload page on Amplify → API Gateway → Lambda → S3 / DynamoDB | ✅ done |
 | P2 | "Add to calendar" (`.ics`) for each notice and for the whole list | ✅ done |
 | P3 | Voice digest with Amazon Polly (Hindi + English) | ✅ done |
-| P4 | Accuracy numbers against the labelled chat | planned |
+| P4 | Accuracy numbers against the labelled chat (`scripts/evaluate.py`) | ✅ done |
 | P5 | Telegram group bot with an 8 PM digest (EventBridge Scheduler) | planned |
 
 ## Limitations

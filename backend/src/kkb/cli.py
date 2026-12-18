@@ -43,6 +43,9 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(message)s")
     as_of = datetime.fromisoformat(args.as_of).replace(tzinfo=IST) if args.as_of else None
     provider = make_provider(args.provider)
+    if os.environ.get("LLM_CACHE_DIR"):
+        print(f"note: reusing cached model answers from {os.environ['LLM_CACHE_DIR']} (unset LLM_CACHE_DIR in "
+              "backend/.env for fresh calls)", file=sys.stderr)
 
     result = run(args.export.read_bytes(), provider, filename=args.export.name, as_of=as_of, horizon_hours=args.hours)
 

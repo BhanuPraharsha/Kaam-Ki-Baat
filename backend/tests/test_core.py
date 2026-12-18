@@ -269,3 +269,61 @@ def test_cancellation_needs_textual_evidence():
     missed = _notice(kind="announcement", title_en="IGL visit", category="gas", source_message_ids=[2])
     _fix_kind(missed, {2: "IGL ka kal ka visit cancel ho gaya hai Tower D ke liye"})
     assert missed.kind == "cancellation"
+
+
+def test_locate_finds_messages_from_quotes():
+    from kkb.extractor import locate
+
+    msgs = [
+        msg("Mega Winter Sale! Flat 50% off on blankets", id=221),
+        msg("Attention ⚠️ GRAP Stage 4 lagu ho gaya hai. Kal se koi bhi construction allowed nahi", id=231),
+        msg("Kal subah 10 se 2 paani band rahega, Tower A aur B", id=319),
+        msg("FWD: Kal subah 10 se 2 paani band rahega, Tower A aur B", id=343),
+        msg("कल सुबह टावर C में पानी नहीं आएगा, कृपया भर लें", id=350),
+    ]
+    # exact (case, punctuation and emoji ignored)
+    assert locate(["GRAP stage 4 lagu ho gaya hai."], msgs) == ([231], 0)
+    # a repost: the same words in two messages link both
+    assert locate(["kal subah 10 se 2 paani band rahega"], msgs) == ([319, 343], 0)
+    # Devanagari words stay whole
+    assert locate(["टावर C में पानी नहीं आएगा"], msgs) == ([350], 0)
+    # small slip by the model (one word changed) still finds the one message
+    assert locate(["Kal se koi bhi construction allowed nahi hai"], msgs) == ([231], 0)
+    # too short, or not in the chat at all -> nothing
+    assert locate(["kal subah"], msgs) == ([], 1)
+    assert locate(["water supply will be stopped tomorrow"], msgs) == ([], 1)
+
+
+def test_extract_uses_quotes_not_model_ids():
+    """The model used to cite neighbouring message numbers (GRAP -> a sale ad; 'AGM postponed' -> an unrelated
+    message, so the postponement was not read as a cancellation). Now it only quotes; code finds the message."""
+    from kkb.extractor import extract_notices
+
+    msgs = [
+        msg("Mega Winter Sale! Flat 50% off on blankets", id=221),
+        msg("Dear residents, Sunday 20 Dec ko AGM hai, clubhouse mein 11 am.", id=75),
+        msg("Update: Sunday ki AGM postpone ho gayi hai, nayi date jaldi batayenge.", id=369),
+    ]
+
+    class Model:
+        name = "fake"
+
+        def call(self, system, user):
+            assert "#369" not in user and "369" not in user  # no message numbers in the prompt
+            return [
+                {**_RAW, "category": "event", "kind": "update", "title_en": "AGM postponed",
+                 "quotes": ["Sunday ki AGM postpone ho gayi hai"]},
+                {**_RAW, "title_en": "Invented notice", "quotes": ["paani band rahega kal subah"]},
+            ]
+
+    notices, stats = extract_notices(msgs, Model())
+    assert [n.source_message_ids for n in notices] == [[369]]
+    assert notices[0].kind == "cancellation"  # the located message says "postpone"
+    assert stats["unlocated_notices"] == 1  # nothing in the chat backs the invented one
+
+
+_RAW = {
+    "category": "water", "kind": "announcement", "title_en": "x", "title_hi": "x", "time_phrase": "", "start": "",
+    "end": "", "all_day": False, "affected_area": "", "action_en": "", "action_hi": "", "quotes": [],
+    "confidence": 0.9,
+}

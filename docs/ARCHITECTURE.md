@@ -39,7 +39,7 @@ demoable and committed.
 | **P1 — Cloud prototype** | React page on Amplify: upload export → see digest + notice cards. S3 + Lambda + DynamoDB behind API Gateway, deployed with SAM. | ✅ |
 | **P2 — Calendar** | "Add to calendar" `.ics` per notice and for the whole digest. | ✅ |
 | **P3 — Hindi voice** | Polly (Kajal, `hi-IN`) reads the digest aloud; audio player on the page. | ✅ |
-| **P4 — Evaluation** | Labelled synthetic chat; precision / recall / date-accuracy numbers in the README. | ⬜ |
+| **P4 — Evaluation** | Labelled synthetic chat; precision / recall / date-accuracy numbers in the README. | ✅ |
 | **P5 — Telegram bot (live)** | Bot in a Telegram group stores messages; EventBridge Scheduler sends an 8 PM IST digest (text + audio). | ⬜ |
 | **P6 — Polish** | Architecture diagram image, demo video, writeup. | ⬜ |
 
@@ -187,12 +187,21 @@ Before anything leaves for Bedrock:
 | `all_day` | bool | |
 | `affected_area` | string \| null | e.g. `Tower C`, `all towers` |
 | `action_required` | string \| null | e.g. "Store water tonight", "Pay ₹500 by 22 Dec" |
-| `source_message_ids` | int[] | Messages this notice came from |
+| `quotes` | string[] | 5–12 exact words from each source message; code turns them into `source_message_ids` |
 | `confidence` | number 0–1 | |
 
 The prompt includes **the anchor time of each message** and today's date, and instructs: *greetings,
 jokes, forwards and opinions are not notices; a notice must be something a resident may need to act on
 or plan around.*
+
+**Sources come from quotes, not message numbers.** The model never sees message ids. Messages are sent as
+`[timestamp] sender: text`, and every notice returns `quotes`: 5–12 exact words from each message it comes from.
+Code finds those messages (`extractor.locate`): exact match after normalising case, spacing and punctuation
+(a repost matches every copy), or, for a small slip, the one message holding at least 80% of the quote's words.
+Quotes under 4 words are ignored, and a notice whose quotes match no message is dropped: nothing in the chat
+backs it up. *Why:* the P4 evaluation showed the model copying neighbouring message numbers (a GRAP circular
+cited a "winter sale" ad; "AGM postponed" cited an unrelated message, so the postponement was not read as a
+cancellation). Asking for ids and repairing them afterwards was more code and still missed cases.
 
 ### 5.5 Resolve and validate dates (`kkb/dates.py`)
 The LLM reads the phrase. **Code decides the final date.**
@@ -336,6 +345,7 @@ Kaam-Ki-Baat/
 │   │   │   ├── digest.py        # timeline + selection + EN/HI rendering
 │   │   │   ├── ics.py           # calendar files (P2)
 │   │   │   ├── voice.py         # spoken digest, Amazon Polly (P3)
+│   │   │   ├── evaluate.py      # scoring against hand labels (P4)
 │   │   │   ├── pipeline.py      # runs steps 1–7
 │   │   │   └── cli.py           # python -m kkb.cli chat.txt
 │   │   └── handlers/            # thin Lambda entry points (no extra dependencies: boto3 is in Lambda)
@@ -356,7 +366,8 @@ Kaam-Ki-Baat/
 │       └── components/          # Upload, Working, Results, NoticeCard
 ├── scripts/
 │   ├── make_sample_chat.py      # regenerates the synthetic chat
-│   └── e2e_upload.py            # end-to-end check of the deployed API
+│   ├── e2e_upload.py            # end-to-end check of the deployed API
+│   └── evaluate.py              # P4: accuracy on a labelled chat
 ├── data/
 │   ├── samples/                 # synthetic December society chat (committed)
 │   └── private/                 # real exports — git-ignored, never committed

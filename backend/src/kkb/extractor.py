@@ -50,7 +50,12 @@ NOTICE_SCHEMA: dict = {
                     "affected_area": {"type": "string", "description": "Tower/block/flats affected; empty if whole society"},
                     "action_en": {"type": "string", "description": "What a resident should do, short English; empty if nothing"},
                     "action_hi": {"type": "string", "description": "Same action in Hindi; empty if nothing"},
-                    "source_message_ids": {"type": "array", "items": {"type": "integer"}},
+                    "quotes": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "One short exact quote (5-12 words, copied character for character) from "
+                        "EACH message this notice comes from",
+                    },
                     "confidence": {"type": "number"},
                 },
                 "required": [
@@ -65,7 +70,7 @@ NOTICE_SCHEMA: dict = {
                     "affected_area",
                     "action_en",
                     "action_hi",
-                    "source_message_ids",
+                    "quotes",
                     "confidence",
                 ],
             },
@@ -100,18 +105,20 @@ Categories:
 - other: anything else that is still a real notice
 
 Rules:
-1. One notice per real-world event. If the same event is posted several times, output it once and \
-list all the message ids in source_message_ids.
-2. If a later message changes an earlier notice, output it as kind "update"; if it calls it off, as \
+1. One notice per real-world event. If the same event is posted several times, output it once.
+2. quotes: for EVERY message the notice comes from (including reposts, reminders, updates), copy 5-12 \
+consecutive words from that message exactly as written, in the original language and spelling. Never \
+translate, fix or shorten words inside a quote. The quotes are used to find the original messages.
+3. If a later message changes an earlier notice, output it as kind "update"; if it calls it off, as \
 kind "cancellation". Keep the same category and affected_area as the original.
-3. time_phrase: copy the exact words from the message that say WHEN, in the original language \
+4. time_phrase: copy the exact words from the message that say WHEN, in the original language \
 (e.g. "kal subah 10 se 2", "24 Dec shaam 7 baje"). Empty string if the message gives no time.
-4. start / end: your reading of the time, relative to THAT message's own timestamp, in IST, as \
+5. start / end: your reading of the time, relative to THAT message's own timestamp, in IST, as \
 YYYY-MM-DDTHH:MM. In a notice, "kal" means tomorrow. "10 se 2" means 10:00 to 14:00. For a whole \
 day use THH:MM = T00:00 and all_day true. Empty strings if unknown.
-5. Keep titles short and plain. title_hi must be natural Hindi in Devanagari.
-6. confidence: 0.0-1.0, how sure you are this is a real notice.
-7. If there are no notices, return an empty list.
+6. Keep titles short and plain. title_hi must be natural Hindi in Devanagari.
+7. confidence: 0.0-1.0, how sure you are this is a real notice.
+8. If there are no notices, return an empty list.
 
 Always answer by calling the record_notices tool."""
 
@@ -121,13 +128,13 @@ def format_messages(messages: list[Message]) -> str:
     for m in messages:
         text = " / ".join(part.strip() for part in m.text.splitlines() if part.strip())
         ts = m.ts.astimezone(IST).strftime("%a %d %b %Y, %H:%M")
-        lines.append(f"#{m.id} | {ts} | {m.sender}: {text}")
+        lines.append(f"[{ts}] {m.sender}: {text}")
     return "\n".join(lines)
 
 
 def build_user_prompt(messages: list[Message]) -> str:
     return (
-        "Messages (format: #id | timestamp IST | sender: text):\n\n"
+        "Messages (format: [timestamp IST] sender: text):\n\n"
         + format_messages(messages)
         + "\n\nExtract the notices."
     )
@@ -333,6 +340,46 @@ _CANCEL = re.compile(
 )
 
 
+# Words, with Devanagari vowel signs kept inside the word (plain \\w would split "पानी" at the matra).
+_TOKEN = re.compile(r"[\w\u0900-\u097F]+")
+
+
+def _norm(text: str) -> str:
+    return " ".join(_TOKEN.findall(text.lower()))
+
+
+def locate(quotes: list[str], messages: list[Message]) -> tuple[list[int], int]:
+    """Message ids the quotes come from, and how many quotes matched no message.
+
+    The model never sees message numbers (they are easy to mis-copy); it quotes the text and code finds it.
+    Exact match after normalising case, spaces and punctuation; a quote found in several messages (a repost)
+    links all of them. Fallback for small slips (a dropped word, a fixed typo): the one message containing at
+    least 80% of the quote's words.
+    """
+    normed = {m.id: _norm(m.text) for m in messages}
+    words = {i: set(t.split()) for i, t in normed.items()}
+    found: set[int] = set()
+    missing = 0
+    for q in quotes or []:
+        nq = _norm(q) if isinstance(q, str) else ""
+        if len(nq.split()) < 4:  # "kal subah" would match half the chat
+            missing += bool(nq)
+            continue
+        exact = [i for i, t in normed.items() if nq in t]
+        if exact:
+            found.update(exact)
+            continue
+        qw = set(nq.split())
+        score = {i: len(qw & w) / len(qw) for i, w in words.items()}
+        best = sorted(score.items(), key=lambda kv: kv[1], reverse=True)[:2]
+        if best and best[0][1] >= 0.8 and (len(best) == 1 or best[1][1] < best[0][1]):
+            found.add(best[0][0])
+        else:
+            missing += 1
+            log.info("quote not found in chunk: %r", q)
+    return sorted(found), missing
+
+
 def _fix_kind(n: Notice, texts: dict[int, str]) -> None:
     """The source text, not the model, decides whether something was cancelled.
 
@@ -373,7 +420,8 @@ def extract_notices(
     """
     parallel = max(1, parallel or int(os.environ.get("LLM_PARALLEL", 4)))
     chunks = [messages[i : i + chunk_size] for i in range(0, len(messages), chunk_size)]
-    stats = {"chunks": len(chunks), "failed_chunks": 0, "raw_notices": 0, "seconds": 0.0}
+    stats = {"chunks": len(chunks), "failed_chunks": 0, "raw_notices": 0, "unlocated_quotes": 0,
+             "unlocated_notices": 0, "seconds": 0.0}
     t0 = time.monotonic()
     results: list[list[dict] | None] = [None] * len(chunks)
     done = 0
@@ -394,7 +442,15 @@ def extract_notices(
         valid = {m.id for m in chunk}
         texts = {m.id: m.text for m in chunk}
         for r in raw:
-            n = clean_notice(r, valid)
+            if not isinstance(r, dict):
+                continue
+            ids, missing = locate(r.get("quotes"), chunk)
+            stats["unlocated_quotes"] += missing
+            if not ids:  # nothing in the chat backs this notice up
+                stats["unlocated_notices"] += 1
+                log.info("dropping notice with no locatable quote: %r", r.get("title_en"))
+                continue
+            n = clean_notice({**r, "source_message_ids": ids}, valid)
             if n and n.confidence >= min_confidence:
                 _fix_kind(n, texts)
                 notices.append(n)
