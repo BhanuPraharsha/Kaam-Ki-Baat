@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime
 
 CATEGORIES = (
@@ -71,3 +71,15 @@ class Notice:
             if d[k] is not None:
                 d[k] = d[k].isoformat()
         return d
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Notice":
+        """Inverse of to_dict; ignores extra keys (sources, timeline, n) added for the API."""
+        names = {f.name for f in fields(cls)}
+        kw = {k: v for k, v in d.items() if k in names}
+        for k in ("start", "end", "model_start", "model_end", "anchor_ts"):
+            if kw.get(k):
+                kw[k] = datetime.fromisoformat(kw[k])
+        kw["source_message_ids"] = [int(i) for i in kw.get("source_message_ids", [])]
+        kw["confidence"] = float(kw.get("confidence", 0.5))
+        return cls(**kw)

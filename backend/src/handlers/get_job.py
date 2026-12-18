@@ -1,12 +1,33 @@
-"""GET /jobs/{jobId} -> {jobId, status, progress?, error?, stats, digest_en, digest_hi, notices[]}"""
+"""GET /jobs/{jobId} -> {jobId, status, progress?, error?, stats, digest_en, digest_hi, notices[], audio?}"""
 
 from __future__ import annotations
 
-from boto3.dynamodb.conditions import Key
+import os
 
-from .common import UUID_RE, from_dynamo, job_pk, response, table
+import boto3
+from botocore.config import Config
 
-_HIDDEN = {"PK", "SK", "ttl", "file_key"}
+from .common import UUID_RE, load_job, response
+
+_HIDDEN = {"PK", "SK", "ttl", "file_key", "audio_keys"}
+AUDIO_URL_TTL = 6 * 3600
+
+_region = os.environ.get("AWS_REGION", "ap-south-1")
+_s3 = boto3.client(
+    "s3",
+    region_name=_region,
+    endpoint_url=f"https://s3.{_region}.amazonaws.com",
+    config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
+)
+
+
+def _audio_urls(keys: dict) -> dict:
+    return {
+        lang: _s3.generate_presigned_url(
+            "get_object", Params={"Bucket": os.environ["UPLOAD_BUCKET"], "Key": key}, ExpiresIn=AUDIO_URL_TTL
+        )
+        for lang, key in (keys or {}).items()
+    }
 
 
 def handler(event, context):
@@ -14,20 +35,13 @@ def handler(event, context):
     if not UUID_RE.match(job_id):
         return response(400, {"error": "bad job id"})
 
-    items, kwargs = [], {"KeyConditionExpression": Key("PK").eq(job_pk(job_id))}
-    while True:
-        page = table().query(**kwargs)
-        items += page["Items"]
-        if "LastEvaluatedKey" not in page:
-            break
-        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
-
-    meta = next((i for i in items if i["SK"] == "META"), None)
+    meta, notices = load_job(job_id)
     if not meta:
         return response(404, {"error": "job not found (jobs are kept for 7 days)"})
-    body = {k: v for k, v in from_dynamo(meta).items() if k not in _HIDDEN}
+    body = {k: v for k, v in meta.items() if k not in _HIDDEN}
     body["jobId"] = job_id
     if body.get("status") == "DONE":
-        notices = sorted((i for i in items if i["SK"].startswith("NOTICE#")), key=lambda i: i["SK"])
-        body["notices"] = [{k: v for k, v in from_dynamo(n).items() if k not in _HIDDEN} for n in notices]
+        body["notices"] = [{k: v for k, v in n.items() if k not in _HIDDEN} for n in notices]
+        if meta.get("audio_keys"):
+            body["audio"] = _audio_urls(meta["audio_keys"])
     return response(200, body)

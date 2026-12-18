@@ -47,6 +47,22 @@ def from_dynamo(value):
     return value
 
 
+def load_job(job_id: str) -> tuple[dict | None, list[dict]]:
+    """(META item, NOTICE items in order) as plain JSON values. META is None if the job does not exist."""
+    from boto3.dynamodb.conditions import Key
+
+    items, kwargs = [], {"KeyConditionExpression": Key("PK").eq(job_pk(job_id))}
+    while True:
+        page = table().query(**kwargs)
+        items += page["Items"]
+        if "LastEvaluatedKey" not in page:
+            break
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    meta = next((from_dynamo(i) for i in items if i["SK"] == "META"), None)
+    notices = sorted((from_dynamo(i) for i in items if i["SK"].startswith("NOTICE#")), key=lambda i: i["SK"])
+    return meta, notices
+
+
 def response(status: int, body: dict) -> dict:
     return {
         "statusCode": status,

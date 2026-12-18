@@ -28,6 +28,9 @@ export interface Notice {
   status: "active" | "updated" | "cancelled";
   history: string[];
   sources: Source[];
+  n?: number; // index for /calendar.ics?n= (missing on jobs made before P2)
+  timeline?: "upcoming" | "ongoing" | "past" | "undated";
+  anchor_ts?: string | null;
 }
 
 export interface Stats {
@@ -42,7 +45,7 @@ export interface Stats {
 }
 
 export interface Progress {
-  stage: "parsing" | "extracting" | "merging";
+  stage: "parsing" | "extracting" | "merging" | "voice";
   messages?: number;
   kept?: number;
   chunks_done?: number;
@@ -62,7 +65,9 @@ export interface Job {
   digest_hi?: string;
   digest_lines_en?: string[];
   digest_lines_hi?: string[];
+  digest_notice_ids?: number[]; // notices[] index for each digest line (flags come from the notice, not the text)
   notices?: Notice[];
+  audio?: Partial<Record<Lang, string>>; // presigned MP3 URLs (Amazon Polly, voice Kajal)
 }
 
 export const MAX_BYTES = 5 * 1024 * 1024;
@@ -88,6 +93,12 @@ export async function uploadExport(file: File): Promise<string> {
   const res = await fetch(upload.url, { method: "POST", body: form });
   if (!res.ok) throw new Error(`Upload failed (${res.status})`);
   return jobId;
+}
+
+export function calendarUrl(jobId: string, lang: Lang, n?: number): string {
+  const q = new URLSearchParams({ lang });
+  if (n !== undefined) q.set("n", String(n));
+  return `${API_URL}/jobs/${encodeURIComponent(jobId)}/calendar.ics?${q}`;
 }
 
 export async function getJob(jobId: string): Promise<Job> {

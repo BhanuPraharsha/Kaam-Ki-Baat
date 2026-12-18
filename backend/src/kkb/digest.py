@@ -43,16 +43,68 @@ class Digest:
         return "\n".join([head, *[f"{i}. {l}" for i, l in enumerate(self.lines_hi, 1)], *tail])
 
 
+# ---------------------------------------------------------------- timeline
+
+UPCOMING, ONGOING, PAST, UNDATED = "upcoming", "ongoing", "past", "undated"
+RECENT = timedelta(days=7)  # an undated notice still counts as news for this long after it was posted
+FRESH = timedelta(days=3)  # a notice that is already in effect reaches the digest only if posted this recently
+
+
+def _is_whole_day(n: Notice) -> bool:
+    """All day, or a single day written as 00:00-23:59."""
+    if n.all_day:
+        return True
+    s, e = n.start, n.end
+    if s is None or (s.hour, s.minute) != (0, 0):
+        return False
+    return e is None or (e.date() == s.date() and (e.hour, e.minute) >= (23, 59))
+
+
+def _is_multi_day(n: Notice) -> bool:
+    """Spans days, e.g. '1 Nov to 31 Dec'. An overnight window ('raat 11 se subah 5') is not multi-day."""
+    return bool(n.start and n.end and n.end.date() != n.start.date() and n.end - n.start >= timedelta(hours=20))
+
+
+def window(n: Notice) -> tuple[datetime, datetime] | None:
+    """(first, last) moment the notice is about, or None if it has no date."""
+    first = n.start or n.end
+    if first is None:
+        return None
+    if n.end:
+        last = n.end
+    elif _is_whole_day(n) or (first.hour, first.minute) == (0, 0):
+        last = first.replace(hour=0, minute=0) + timedelta(days=1)
+    else:
+        last = first
+    return first, last
+
+
+def timeline(n: Notice, as_of: datetime) -> str:
+    """Where a notice sits relative to `as_of`: upcoming, ongoing (in effect now), past, or undated (recent, no date).
+
+    Old undated notices count as past: something posted months ago with no date is not news.
+    """
+    w = window(n)
+    if w is None:
+        recent = n.anchor_ts is not None and n.anchor_ts >= as_of - RECENT
+        return UNDATED if recent else PAST
+    first, last = w
+    if last < as_of:
+        return PAST
+    return UPCOMING if first >= as_of else ONGOING
+
+
 # ---------------------------------------------------------------- English
 
 
-def _day_en(d: datetime, as_of: datetime) -> str:
+def _day_en(d: datetime, as_of: datetime, spoken: bool = False) -> str:
+    fmt = "%A %d %B" if spoken else "%a %d %b"
     delta = (d.date() - as_of.date()).days
     if delta == 0:
         return "Today"
     if delta == 1:
-        return f"Tomorrow ({d:%a %d %b})"
-    return d.strftime("%a %d %b")
+        return f"Tomorrow, {d:{fmt}}" if spoken else f"Tomorrow ({d:{fmt}})"
+    return d.strftime(fmt)
 
 
 def _clock_en(d: datetime) -> str:
@@ -61,13 +113,17 @@ def _clock_en(d: datetime) -> str:
     return f"{h}:{d.minute:02d} {suffix}" if d.minute else f"{h} {suffix}"
 
 
-def _when_en(n: Notice, as_of: datetime) -> str:
+def _when_en(n: Notice, as_of: datetime, spoken: bool = False) -> str:
     first = n.start or n.end
-    day = _day_en(first, as_of)
-    if n.all_day or (n.start and not n.end and n.start.hour == 0 and n.start.minute == 0):
+    dash = " to " if spoken else "–"
+    if _is_multi_day(n):
+        fmt = "%A %d %B" if spoken else "%a %d %b"
+        return f"{n.start:{fmt}}{' to ' if spoken else ' – '}{n.end:{fmt}}"
+    day = _day_en(first, as_of, spoken)
+    if _is_whole_day(n):
         return day
     if n.start and n.end:
-        return f"{day}, {_clock_en(n.start)}–{_clock_en(n.end)}"
+        return f"{day}, {_clock_en(n.start)}{dash}{_clock_en(n.end)}"
     if n.end:
         return f"{day}, until {_clock_en(n.end)}"
     return f"{day}, {_clock_en(n.start)}"
@@ -87,6 +143,19 @@ def line_en(n: Notice, as_of: datetime) -> str:
     if n.date_status == NEEDS_REVIEW:
         s += " (check the original message)"
     return s
+
+
+def spoken_en(n: Notice, as_of: datetime) -> str:
+    """The same item as line_en, worded for listening (built from the fields, not by editing line_en)."""
+    parts = ["Cancelled." if n.status == CANCELLED else "", f"{_when_en(n, as_of, spoken=True)}."]
+    if area := area_label(n.affected_area):
+        parts.append(f"{area}.")
+    parts.append(f"{n.title_en.rstrip('.')}.")
+    if n.action_en and n.status != CANCELLED:
+        parts.append(f"{n.action_en.rstrip('.')}.")
+    if n.date_status == NEEDS_REVIEW:
+        parts.append("Please check the original message.")
+    return " ".join(p for p in parts if p)
 
 
 # ---------------------------------------------------------------- Hindi
@@ -120,10 +189,16 @@ def _clock_hi(d: datetime) -> str:
     return f"{_part_hi(d)} {t} बजे"
 
 
+def _date_hi(d: datetime) -> str:
+    return f"{d.day} {_HI_MONTHS[d.month - 1]}"
+
+
 def _when_hi(n: Notice, as_of: datetime) -> str:
     first = n.start or n.end
     day = _day_hi(first, as_of)
-    if n.all_day or (n.start and not n.end and n.start.hour == 0 and n.start.minute == 0):
+    if _is_multi_day(n):
+        return f"{_date_hi(n.start)} से {_date_hi(n.end)} तक"
+    if _is_whole_day(n):
         return day
     if n.start and n.end:
         return f"{day} {_clock_hi(n.start)} से {_clock_hi(n.end)} तक"
@@ -148,6 +223,19 @@ def line_hi(n: Notice, as_of: datetime) -> str:
     return s
 
 
+def spoken_hi(n: Notice, as_of: datetime) -> str:
+    """The same item as line_hi, worded for listening."""
+    parts = ["यह रद्द हो गया है।" if n.status == CANCELLED else "", f"{_when_hi(n, as_of)}।"]
+    if area := area_label(n.affected_area, hindi=True):
+        parts.append(f"{area}।")
+    parts.append(f"{(n.title_hi or n.title_en).rstrip('।.')}।")
+    if n.action_hi and n.status != CANCELLED:
+        parts.append(f"{n.action_hi.rstrip('।.')}।")
+    if n.date_status == NEEDS_REVIEW:
+        parts.append("कृपया मूल संदेश देख लें।")
+    return " ".join(p for p in parts if p)
+
+
 # ---------------------------------------------------------------- selection
 
 
@@ -160,19 +248,27 @@ def _priority(n: Notice, as_of: datetime) -> int:
     return 0 if (n.start or n.end) >= as_of else 3
 
 
+def _digest_worthy(n: Notice, as_of: datetime, horizon: datetime) -> bool:
+    tl = timeline(n, as_of)
+    if tl in (PAST, UNDATED):
+        return False
+    first, last = window(n)
+    if tl == UPCOMING:
+        if n.category == "payment":
+            return first <= as_of + timedelta(days=7)  # deadlines matter a week out
+        return first <= horizon
+    # Already in effect: news only if it is fresh, just started, or a short event about to end.
+    # Otherwise a rule announced in November ("dahi portion reduced from 1 Nov") would be in every digest.
+    posted_recently = n.anchor_ts is not None and n.anchor_ts >= as_of - FRESH
+    just_started = first >= as_of - timedelta(hours=24)
+    ends_soon = last <= horizon and last - first <= timedelta(days=7)
+    return posted_recently or just_started or ends_soon
+
+
 def select(notices: list[Notice], as_of: datetime, horizon_hours: int = 48, limit: int = 6) -> tuple[list[Notice], int]:
     """Return (items to show, number of relevant items left out)."""
     horizon = as_of + timedelta(hours=horizon_hours)
-    relevant = []
-    for n in notices:
-        first = n.start or n.end
-        if first is None:
-            continue
-        last = n.end or (first + timedelta(days=1) if n.all_day or first.hour == 0 else first)
-        if n.category == "payment" and as_of <= first <= as_of + timedelta(days=7):
-            relevant.append(n)  # deadlines matter a week out
-        elif last >= as_of and first <= horizon:
-            relevant.append(n)
+    relevant = [n for n in notices if _digest_worthy(n, as_of, horizon)]
     ranked = sorted(relevant, key=lambda n: (_priority(n, as_of), n.start or n.end))
     shown = sorted(ranked[:limit], key=lambda n: (n.start or n.end, n.status == CANCELLED))
     return shown, max(0, len(ranked) - limit)

@@ -49,6 +49,14 @@ What's going on in that output:
 - **Cancellations applied** — *"IGL ka kal ka visit cancel ho gaya hai"* cancels the earlier PNG safety-check notice, and the digest says so.
 - **Hinglish dates resolved by code** — *"kal subah 10 se 2"*, *"parso 11 se dopahar 3"*, *"Friday 10 am se 1 pm"* are turned into exact times relative to *when each message was sent*.
 - **Privacy** — names become "Resident N" and phone numbers / UPI IDs are masked before anything is sent to the model.
+- **Only what's new** — a rule that has been in force for weeks ("dahi portion reduced from 1 Nov") is listed under *In effect now*, not in the 2-day digest.
+
+On the web page you also get:
+
+- **Listen** — the digest read aloud in Hindi or English by Amazon Polly (voice Kajal), for people who prefer listening to reading.
+- **Add to calendar** — one `.ics` with every upcoming notice, or one per notice, with a reminder the evening before
+  morning cuts ("store water tonight"); also a Google Calendar link.
+- **Share on WhatsApp** — send the digest back to the family group in one tap.
 
 ## How it works
 
@@ -71,7 +79,9 @@ flowchart LR
 | Extract | `extractor.py` | Amazon Bedrock with a JSON-schema response: category, kind (announcement / update / cancellation / reminder), English and Hindi title, the exact time phrase, affected towers, action to take |
 | Dates | `dates.py` | Deterministic Hinglish resolver (*aaj, kal, parso, subah, dopahar, shaam, raat, somvar…ravivar, 24 Dec, 24/12, 10 se 2, … tak*). The model's reading and the code's reading are compared: `confirmed`, `inferred` or `needs_review` |
 | Merge | `merge.py` | One notice per real event. A cancellation only counts if the original message says so, and only applies to the matching event |
-| Digest | `digest.py` | Upcoming items first, then cancellations and deadlines; rendered from templates in English and Hindi |
+| Digest | `digest.py` | Upcoming items first, then cancellations and deadlines; rendered from templates in English and Hindi. Things already in effect only count if posted in the last 3 days |
+| Calendar | `ics.py` | iCalendar file (RFC 5545) with reminders, Hindi or English |
+| Voice | `voice.py` | Speakable digest text + Amazon Polly (Kajal, neural, `hi-IN` / `en-IN`) |
 
 The full design — data model, API, sequence diagrams, security — is in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
@@ -80,13 +90,13 @@ The full design — data model, API, sequence diagrams, security — is in **[do
 | Service | Used for | Status |
 |---|---|---|
 | **Amazon Bedrock** | Notice extraction with `qwen.qwen3-next-80b-a3b-instruct` via Bedrock's OpenAI-compatible endpoint (`bedrock-mantle`), SigV4-signed with normal AWS credentials | ✅ working |
-| AWS Lambda | Runs the pipeline | P1 |
-| Amazon S3 | Uploaded exports (deleted after 1 day), generated audio | P1 |
-| Amazon DynamoDB | Jobs, notices, digests | P1 |
-| Amazon API Gateway | API for the web app | P1 |
-| AWS Amplify Hosting | React web app | P1 |
-| AWS SAM | Infrastructure as code | P1 |
-| Amazon Polly | Hindi voice digest (Kajal, `hi-IN`) | P3 |
+| AWS Lambda | Runs the pipeline, serves jobs and calendar files (4 functions, Python 3.13) | ✅ |
+| Amazon S3 | Uploaded exports (deleted right after processing), digest audio (7 days) | ✅ |
+| Amazon DynamoDB | Jobs, notices, digests (7-day TTL) | ✅ |
+| Amazon API Gateway | HTTP API for the web app | ✅ |
+| AWS Amplify Hosting | React web app (Gen 3) | ✅ |
+| AWS SAM | Infrastructure as code | ✅ |
+| Amazon Polly | Spoken digest in Hindi and English (Kajal, neural) | ✅ |
 | Amazon EventBridge Scheduler | 8 PM daily digest for live groups | P5 |
 
 **Why `bedrock-mantle`?** Our new AWS account started with zero quota on Bedrock's classic runtime API
@@ -113,6 +123,7 @@ pytest -q                                           # unit tests (no AWS needed)
 kkb ../data/samples/society_dec.txt                 # digest for the sample chat
 kkb ../data/samples/society_dec.txt --json          # full result as JSON
 kkb ../data/samples/society_dec.txt --as-of 2026-12-18T08:00   # digest as of another time
+kkb ../data/samples/society_dec.txt --audio ../out --ics ../out/kkb.ics   # + Polly MP3s and a calendar file
 ```
 
 To try it on your own group: in WhatsApp open the group → ⋮ → **More → Export chat → Without media**,
@@ -160,7 +171,7 @@ Local web development: `cp web/.env.example web/.env.local`, then `cd web && npm
 
 - `data/samples/society_dec.txt` — 400-message synthetic December chat (Android export format). All names, flats and numbers are invented. Regenerate with `python scripts/make_sample_chat.py`.
 - `data/samples/society_dec.labels.json` — the 10 notices a correct system should find, including repeats, a cancellation, a postponement and the expected digest items.
-- `backend/tests/` — 45 unit tests: parser formats, pre-filter, anonymiser, Hinglish date phrases, merge rules (including *"AGM postponed must not cancel the Christmas party"*), digest rendering, Lambda handler helpers.
+- `backend/tests/` — 57 unit tests: parser formats, pre-filter, anonymiser, Hinglish date phrases, merge rules (including *"AGM postponed must not cancel the Christmas party"*), digest rendering and timeline (old notices stay out), calendar files, spoken text, Lambda handlers.
 
 On the sample chat with the default model, all 10 labelled notices are found with the right dates and
 status, and the digest matches the expected items. The full notice list also contains a few low-value
@@ -189,8 +200,8 @@ scripts/          sample-chat generator, end-to-end API check
 |---|---|---|
 | P0 | Core engine: export → digest on the command line, on Amazon Bedrock | ✅ done |
 | P1 | Cloud prototype: React upload page on Amplify → API Gateway → Lambda → S3 / DynamoDB | ✅ done |
-| P2 | "Add to calendar" (`.ics`) for each notice | planned |
-| P3 | Hindi voice digest with Amazon Polly | planned |
+| P2 | "Add to calendar" (`.ics`) for each notice and for the whole list | ✅ done |
+| P3 | Voice digest with Amazon Polly (Hindi + English) | ✅ done |
 | P4 | Accuracy numbers against the labelled chat | planned |
 | P5 | Telegram group bot with an 8 PM digest (EventBridge Scheduler) | planned |
 

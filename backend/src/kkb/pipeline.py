@@ -9,7 +9,7 @@ from datetime import datetime
 
 from .anonymise import Anonymiser
 from .dates import validate
-from .digest import Digest, build_digest
+from .digest import Digest, build_digest, timeline
 from .extractor import Provider, extract_notices
 from .merge import merge
 from .models import Message, Notice
@@ -46,9 +46,16 @@ class Result:
             "digest_hi": self.digest.text_hi,
             "digest_lines_en": self.digest.lines_en,
             "digest_lines_hi": self.digest.lines_hi,
+            # Which notice each digest line is (index into "notices"), so clients read flags, not text.
+            "digest_notice_ids": [next(i for i, m in enumerate(self.notices) if m is n) for n in self.digest.items],
             "notices": [
-                {**n.to_dict(), "sources": [{"id": i, "text": self.snippets.get(i, "")} for i in n.source_message_ids]}
-                for n in self.notices
+                {
+                    **n.to_dict(),
+                    "n": i,  # stable index: used by /jobs/{id}/calendar.ics?n=
+                    "timeline": timeline(n, self.digest.as_of),
+                    "sources": [{"id": m, "text": self.snippets.get(m, "")} for m in n.source_message_ids],
+                }
+                for i, n in enumerate(self.notices)
             ],
         }
 

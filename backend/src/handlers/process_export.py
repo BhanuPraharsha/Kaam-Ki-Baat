@@ -11,8 +11,11 @@ import urllib.parse
 
 import boto3
 
+from concurrent.futures import ThreadPoolExecutor
+
 from kkb.extractor import make_provider
 from kkb.pipeline import run
+from kkb.voice import speech_text, synthesize
 
 from .common import job_pk, table, to_dynamo
 
@@ -50,6 +53,23 @@ def _progress(job_id: str):
     return report
 
 
+def _make_audio(bucket: str, job_id: str, digest) -> dict:
+    """Hindi + English MP3s of the digest in S3 (audio/<jobId>/<lang>.mp3). Audio is a bonus: never fails the job."""
+
+    def one(lang: str) -> tuple[str, str] | None:
+        try:
+            key = f"audio/{job_id}/{lang}.mp3"
+            _s3.put_object(Bucket=bucket, Key=key, Body=synthesize(speech_text(digest, lang), lang),
+                           ContentType="audio/mpeg")
+            return lang, key
+        except Exception:  # noqa: BLE001
+            log.exception("polly %s failed for job %s", lang, job_id)
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        return dict(r for r in pool.map(one, ("hi", "en")) if r)
+
+
 def process(bucket: str, key: str) -> None:
     parts = key.split("/")
     if len(parts) != 3 or parts[0] != "uploads":
@@ -66,7 +86,12 @@ def process(bucket: str, key: str) -> None:
     _set_status(job_id, "PROCESSING", progress={"stage": "parsing"})
     try:
         data = _s3.get_object(Bucket=bucket, Key=key)["Body"].read()
-        result = run(data, make_provider(), filename=filename, progress=_progress(job_id)).to_dict()
+        report = _progress(job_id)
+        res = run(data, make_provider(), filename=filename, progress=report)
+        report("voice")
+        audio_keys = _make_audio(bucket, job_id, res.digest)
+        result = res.to_dict()
+        result["audio_keys"] = audio_keys
         with table().batch_writer() as batch:
             for i, notice in enumerate(result.pop("notices")):
                 batch.put_item(Item=to_dynamo({"PK": job_pk(job_id), "SK": f"NOTICE#{i:03d}", "ttl": ttl, **notice}))

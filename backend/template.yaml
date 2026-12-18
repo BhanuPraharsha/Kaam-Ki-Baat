@@ -52,6 +52,10 @@ Resources:
             Status: Enabled
             Prefix: uploads/
             ExpirationInDays: 1
+          - Id: delete-digest-audio-after-7-days
+            Status: Enabled
+            Prefix: audio/
+            ExpirationInDays: 7
       CorsConfiguration:
         CorsRules:
           - AllowedMethods: [POST]
@@ -106,19 +110,39 @@ Resources:
   GetJobFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Description: GET /jobs/{jobId} - status, digest and notices
+      Description: GET /jobs/{jobId} - status, digest, notices and presigned audio URLs
       Handler: handlers.get_job.handler
+      Environment:
+        Variables:
+          UPLOAD_BUCKET: !Sub "${AWS::StackName}-uploads-${AWS::AccountId}"
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref JobsTable }
+        - Statement:
+            - Sid: ReadDigestAudio
+              Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub "arn:aws:s3:::${AWS::StackName}-uploads-${AWS::AccountId}/audio/*"
       Events:
         Job:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: GET, Path: "/jobs/{jobId}" }
 
+  GetCalendarFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: GET /jobs/{jobId}/calendar.ics - notices as an iCalendar file (all upcoming, or ?n=<index>)
+      Handler: handlers.get_calendar.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref JobsTable }
+      Events:
+        Calendar:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: GET, Path: "/jobs/{jobId}/calendar.ics" }
+
   ProcessExportFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Description: S3 upload -> parse, filter, anonymise, Bedrock extract, dates, merge, digest -> DynamoDB
+      Description: S3 upload -> parse, filter, anonymise, Bedrock extract, dates, merge, digest, Polly audio -> DynamoDB
       Handler: handlers.process_export.handler
       Timeout: 600
       MemorySize: 1024
@@ -131,6 +155,7 @@ Resources:
           LLM_PARALLEL: "4"
           DIGEST_HORIZON_HOURS: "48"
           DIGEST_LIMIT: "6"
+          POLLY_VOICE: Kajal
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref JobsTable }
         - S3CrudPolicy: { BucketName: !Sub "${AWS::StackName}-uploads-${AWS::AccountId}" }
@@ -139,6 +164,10 @@ Resources:
               Effect: Allow
               Action: bedrock-mantle:CreateInference
               Resource: !Sub "arn:aws:bedrock-mantle:${BedrockRegion}:${AWS::AccountId}:project/*"
+            - Sid: SpeakDigest
+              Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: "*"
       Events:
         Uploaded:
           Type: S3

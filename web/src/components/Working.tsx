@@ -1,7 +1,7 @@
 import type { Job, Lang } from "../api";
 import { t } from "../i18n";
 
-const ORDER = ["upload", "read", "filter", "ai", "digest"] as const;
+const ORDER = ["upload", "read", "filter", "ai", "digest", "voice"] as const;
 type Step = (typeof ORDER)[number];
 
 function currentStep(job: Job | null): Step {
@@ -11,6 +11,8 @@ function currentStep(job: Job | null): Step {
       return "ai";
     case "merging":
       return "digest";
+    case "voice":
+      return "voice";
     default:
       return "read";
   }
@@ -26,6 +28,7 @@ export default function Working({ lang, job }: { lang: Lang; job: Job | null }) 
     filter: s.stepFilter,
     ai: s.stepAi,
     digest: s.stepDigest,
+    voice: s.stepVoice,
   };
   const detail: Partial<Record<Step, string>> = {};
   if (p?.messages && p.kept != null) detail.filter = s.kept(p.kept, p.messages);
@@ -34,7 +37,7 @@ export default function Working({ lang, job }: { lang: Lang; job: Job | null }) 
   const idx = ORDER.indexOf(step);
   // Overall bar: steps before AI are quick; AI is most of the wait.
   const aiShare = p?.chunks_total ? (p.chunks_done ?? 0) / p.chunks_total : 0;
-  const pct = [5, 12, 20, 25 + 65 * aiShare, 95][idx];
+  const pct = [5, 12, 20, 25 + 60 * aiShare, 88, 95][idx];
 
   return (
     <section className="card working" aria-live="polite">

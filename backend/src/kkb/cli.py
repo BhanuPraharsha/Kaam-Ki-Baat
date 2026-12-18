@@ -35,6 +35,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--as-of", help="digest reference time, e.g. 2026-12-17T21:00 (default: last message)")
     ap.add_argument("--hours", type=int, default=int(os.environ.get("DIGEST_HORIZON_HOURS", 48)))
     ap.add_argument("--json", action="store_true", help="print the full result as JSON")
+    ap.add_argument("--audio", type=Path, metavar="DIR", help="also write digest_hi.mp3 / digest_en.mp3 (Amazon Polly)")
+    ap.add_argument("--ics", type=Path, metavar="FILE", help="also write upcoming notices as an .ics calendar file")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
 
@@ -43,6 +45,21 @@ def main(argv: list[str] | None = None) -> int:
     provider = make_provider(args.provider)
 
     result = run(args.export.read_bytes(), provider, filename=args.export.name, as_of=as_of, horizon_hours=args.hours)
+
+    if args.audio:
+        from .voice import speech_text, synthesize
+
+        args.audio.mkdir(parents=True, exist_ok=True)
+        for lang in ("hi", "en"):
+            out = args.audio / f"digest_{lang}.mp3"
+            out.write_bytes(synthesize(speech_text(result.digest, lang), lang))
+            print(f"wrote {out}", file=sys.stderr)
+    if args.ics:
+        from .ics import to_ics, upcoming
+
+        picked = upcoming(result.notices, result.digest.as_of)
+        args.ics.write_text(to_ics([(f"local-{i}@kaamkibaat", result.notices[i]) for i in picked]), newline="")
+        print(f"wrote {args.ics} ({len(picked)} events)", file=sys.stderr)
 
     if args.json:
         json.dump(result.to_dict(), sys.stdout, ensure_ascii=False, indent=2)

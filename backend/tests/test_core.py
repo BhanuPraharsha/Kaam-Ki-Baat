@@ -5,7 +5,7 @@ import pytest
 from kkb import IST
 from kkb.anonymise import Anonymiser, mask_text
 from kkb.dates import resolve, validate
-from kkb.digest import build_digest
+from kkb.digest import build_digest, timeline
 from kkb.extractor import clean_notice
 from kkb.merge import merge
 from kkb.models import CANCELLED, CONFIRMED, NEEDS_REVIEW, Message
@@ -185,6 +185,37 @@ def test_digest_window_and_rendering():
     assert d.items == [soon]
     assert d.lines_en[0].startswith("Tomorrow (Fri 18 Dec), 10 AM–2 PM — Tower A: Water supply off")
     assert d.lines_hi[0].startswith("कल सुबह 10 बजे से दोपहर 2 बजे तक")
+
+
+def test_old_ongoing_notice_stays_out_of_digest():
+    """Bug 2026-12-18: a rule posted on 30 Oct, 'from 1 Nov', with an end date after as_of was in 'Next 2 days'."""
+    posted = datetime(2026, 10, 30, 18, 0, tzinfo=IST)
+    old = validate(_notice(category="maintenance", time_phrase="", start="2026-11-01T00:00", end="2026-12-31T23:59",
+                           affected_area="", title_en="Dahi portion reduced"), posted)
+    assert timeline(old, ANCHOR) == "ongoing"
+    assert build_digest([old], ANCHOR).items == []
+
+    # The same rule posted yesterday is news.
+    fresh = validate(_notice(category="maintenance", time_phrase="", start="2026-11-01T00:00", end="2026-12-31T23:59",
+                             affected_area="", title_en="Dahi portion reduced"), dt(16, 20))
+    d = build_digest([fresh], ANCHOR)
+    assert d.items == [fresh]
+    assert d.lines_en[0].startswith("Sun 01 Nov – Thu 31 Dec — Dahi portion reduced")
+    assert d.lines_hi[0].startswith("1 नवंबर से 31 दिसंबर तक")
+
+
+def test_timeline_and_whole_day():
+    past = validate(_notice(time_phrase="", start="2026-12-15T10:00", end="2026-12-15T14:00"), dt(14, 9))
+    undated_old = validate(_notice(time_phrase="", start="", end=""), datetime(2026, 7, 20, 9, 0, tzinfo=IST))
+    undated_new = validate(_notice(time_phrase="", start="", end=""), dt(16, 9))
+    assert timeline(past, ANCHOR) == "past"
+    assert timeline(undated_old, ANCHOR) == "past"
+    assert timeline(undated_new, ANCHOR) == "undated"
+    assert timeline(validate(_notice(), ANCHOR), ANCHOR) == "upcoming"
+    # 00:00-23:59 on one day reads as the day, not "12 AM-11:59 PM"
+    gate = validate(_notice(time_phrase="", start="2026-12-18T00:00", end="2026-12-18T23:59", affected_area=""),
+                    ANCHOR)
+    assert build_digest([gate], ANCHOR).lines_en[0].startswith("Tomorrow (Fri 18 Dec) — Water supply off")
 
 
 @pytest.mark.parametrize(

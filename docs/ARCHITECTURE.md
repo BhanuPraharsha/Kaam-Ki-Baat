@@ -37,8 +37,8 @@ demoable and committed.
 |---|---|---|
 | **P0 — Core engine** | `kkb chat.txt` turns a WhatsApp export into a digest on the terminal. Parser, pre-filter, anonymiser, Bedrock extraction, date resolver, merge, digest. | ✅ |
 | **P1 — Cloud prototype** | React page on Amplify: upload export → see digest + notice cards. S3 + Lambda + DynamoDB behind API Gateway, deployed with SAM. | ✅ |
-| **P2 — Calendar** | "Add to calendar" `.ics` per notice and for the whole digest. | ⬜ |
-| **P3 — Hindi voice** | Polly (Kajal, `hi-IN`) reads the digest aloud; audio player on the page. | ⬜ |
+| **P2 — Calendar** | "Add to calendar" `.ics` per notice and for the whole digest. | ✅ |
+| **P3 — Hindi voice** | Polly (Kajal, `hi-IN`) reads the digest aloud; audio player on the page. | ✅ |
 | **P4 — Evaluation** | Labelled synthetic chat; precision / recall / date-accuracy numbers in the README. | ⬜ |
 | **P5 — Telegram bot (live)** | Bot in a Telegram group stores messages; EventBridge Scheduler sends an 8 PM IST digest (text + audio). | ⬜ |
 | **P6 — Polish** | Architecture diagram image, demo video, writeup. | ⬜ |
@@ -218,10 +218,34 @@ The LLM reads the phrase. **Code decides the final date.**
 
 ### 5.7 Digest (`kkb/digest.py`)
 - **As-of time:** the last message's timestamp (for exports) or now (live, P5).
-- Picks active notices whose window overlaps the **next 48 hours**, plus `needs_review` items and unpaid deadlines; at most 5, sorted by start time.
+- Every notice gets a **timeline** relative to the as-of time: `upcoming`, `ongoing` (in effect now), `past`, or
+  `undated` (no date, posted in the last 7 days; older undated notices count as `past`). The web page groups the
+  list by it.
+- Picks upcoming notices that start in the **next 48 hours** (payment deadlines: next 7 days), and ongoing ones
+  **only if they are news**: posted in the last 3 days, started in the last 24 hours, or a short (≤ 7 day) event
+  that ends within the horizon. At most `DIGEST_LIMIT` (6), sorted by start time.
+  *Why:* a long chat (7,000+ messages) once put "Dahi portion reduced from 1 Nov" (posted 30 Oct, in force
+  until 31 Dec) into the 2-day digest of 17 Dec. A rule that has been in force for weeks is not news.
+- Multi-day windows read as ranges ("Sun 01 Nov – Thu 31 Dec", "1 नवंबर से 31 दिसंबर तक"); 00:00–23:59 reads as the day.
 - Rendered from templates (no free text from the LLM): English and Hindi lines, e.g.
   `कल (18 दिसं) सुबह 10–2 बजे: टावर C में पानी बंद — रात में पानी भर लें`.
 - Stats for the UI: `total messages → kept by filter → notices → in digest`.
+
+### 5.8 Calendar (`kkb/ics.py`, P2)
+- RFC 5545 `.ics`, times in UTC (no VTIMEZONE needed), all-day and multi-day events as `VALUE=DATE`.
+- Reminder (`VALARM`): **9 PM the night before** for morning events (store water, charge phones), 6 PM the day
+  before for all-day items, otherwise 2 hours before. Cancelled notices are left out.
+- Lines folded at 75 octets without splitting a UTF-8 character (Hindi titles).
+- `GET /jobs/{id}/calendar.ics` gives every notice still ahead; `?n=<index>` gives one; `?lang=hi` Hindi text.
+  The page also offers a Google Calendar link built in the browser.
+
+### 5.9 Voice (`kkb/voice.py`, P3)
+- `speech_text()` rewrites the digest lines for listening: ordinals ("पहली बात", "First"), no dashes or
+  brackets, "10 AM–2 PM" → "10 AM to 2 PM", "Fri 18 Dec" → "Friday 18 December"; trimmed to Polly's 3,000
+  characters by dropping whole items.
+- Amazon Polly, voice **Kajal** (neural, bilingual): `hi-IN` and `en-IN` MP3s made in parallel at the end of
+  `process_export`, stored at `audio/<jobId>/<lang>.mp3` (S3 lifecycle: 7 days). `get_job` returns presigned
+  URLs (6 h). A Polly failure is logged and the job still finishes without audio.
 
 ---
 
@@ -229,8 +253,8 @@ The LLM reads the phrase. **Code decides the final date.**
 
 | PK | SK | Attributes |
 |---|---|---|
-| `JOB#<jobId>` | `META` | `status` (`PENDING`/`PROCESSING`/`DONE`/`FAILED`), `created_at`, `file_key`, `stats`, `digest_en`, `digest_hi`, `audio_key` (P3), `error`, `ttl` |
-| `JOB#<jobId>` | `NOTICE#<n>` | notice fields (§5.4) + `date_status`, `status`, `source_snippets` |
+| `JOB#<jobId>` | `META` | `status` (`PENDING`/`PROCESSING`/`DONE`/`FAILED`), `progress`, `created_at`, `file_key`, `stats`, `as_of`, `digest_en`, `digest_hi`, `digest_lines_en/hi`, `audio_keys` (P3), `error`, `ttl` |
+| `JOB#<jobId>` | `NOTICE#<nnn>` | notice fields (§5.4) + `date_status`, `status`, `timeline`, `n`, `sources` (anonymised text) |
 | `GROUP#<chatId>` (P5) | `MSG#<ts>#<msgId>` | Telegram message, `ttl` = 7 days |
 | `GROUP#<chatId>` (P5) | `NOTICE#<id>` | live notices for that group |
 
@@ -244,8 +268,8 @@ The LLM reads the phrase. **Code decides the final date.**
 | Method | Path | Body / response | Lambda |
 |---|---|---|---|
 | `POST` | `/uploads` | `{filename}` → `{jobId, uploadUrl}` | `create_upload` |
-| `GET` | `/jobs/{jobId}` | → `{status, stats, digest_en, digest_hi, notices[], audioUrl?}` | `get_job` |
-| `GET` | `/jobs/{jobId}/calendar.ics` (P2) | → `text/calendar` | `get_calendar` |
+| `GET` | `/jobs/{jobId}` | → `{status, progress?, stats, digest_en, digest_hi, notices[], audio?: {hi, en}}` | `get_job` |
+| `GET` | `/jobs/{jobId}/calendar.ics[?n=&lang=]` | → `text/calendar` | `get_calendar` |
 | `POST` | `/telegram/webhook` (P5) | Telegram update; verified by the secret-token header | `telegram_ingest` |
 
 CORS on the HTTP API allows the Amplify domain and `http://localhost:5173`.
@@ -309,14 +333,17 @@ Kaam-Ki-Baat/
 │   │   │   ├── extractor.py     # Bedrock call + schema
 │   │   │   ├── dates.py
 │   │   │   ├── merge.py
-│   │   │   ├── digest.py
+│   │   │   ├── digest.py        # timeline + selection + EN/HI rendering
+│   │   │   ├── ics.py           # calendar files (P2)
+│   │   │   ├── voice.py         # spoken digest, Amazon Polly (P3)
 │   │   │   ├── pipeline.py      # runs steps 1–7
 │   │   │   └── cli.py           # python -m kkb.cli chat.txt
 │   │   └── handlers/            # thin Lambda entry points (no extra dependencies: boto3 is in Lambda)
 │   │       ├── common.py        # DynamoDB table, Decimal conversion, JSON responses
 │   │       ├── create_upload.py # POST /uploads -> job + presigned S3 POST
-│   │       ├── process_export.py# S3 event -> pipeline -> DynamoDB
-│   │       └── get_job.py       # GET /jobs/{id}
+│   │       ├── process_export.py# S3 event -> pipeline -> Polly audio -> DynamoDB
+│   │       ├── get_job.py       # GET /jobs/{id} (+ presigned audio URLs)
+│   │       └── get_calendar.py  # GET /jobs/{id}/calendar.ics
 │   └── tests/                   # pytest: parser, prefilter, dates, merge, digest, handlers (no AWS needed)
 ├── web/                         # React + Vite + TypeScript, hosted on Amplify Gen 3
 │   ├── amplify.jsonc            # Amplify app "kaam-ki-baat": npm ci, npm run build, dist/, SPA fallback
@@ -382,10 +409,8 @@ Kaam-Ki-Baat/
 
 ---
 
-## 13. AWS setup runbook (you run these)
+## 13. AWS setup runbook 
 
-> Run these yourself. Each step says what it does. Nothing here costs money beyond Bedrock tokens and
-> stays inside the new-account credits. Paste any error back and we'll fix it.
 
 ### Step 1 — Install tools
 ```bash
@@ -465,7 +490,14 @@ aws amplifygen3 deploy -e production         # once preview looks right
 `deploy` uploads the folder as it is on disk (minus `.gitignore`d paths) and runs `npm ci && npm run build`
 on Amplify. To redeploy on every push instead: `aws amplifygen3 app edit --git . --git-branch main`.
 
-Steps for P3 (Polly) and P5 (Telegram, Scheduler, SSM) will be added to this runbook when we get there.
+P2 (calendar) and P3 (Polly) need no extra setup: `sam build && sam deploy` adds the calendar Lambda, the Polly
+permission and the audio lifecycle rule. Kajal (neural) is available in `ap-south-1`. To hear it locally:
+`kkb ../data/samples/society_dec.txt --audio ../out`.
+
+**Taking the site down** (keeps the backend): from `web/`, `aws amplifygen3 app delete --app kaam-ki-baat --yes`.
+To bring it back, repeat Step 7.
+
+Steps for P5 (Telegram, Scheduler, SSM) will be added to this runbook when we get there.
 
 ---
 

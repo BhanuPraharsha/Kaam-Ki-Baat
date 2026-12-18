@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import type { Job, Lang, Notice } from "../api";
+import { calendarUrl, type Job, type Lang, type Notice } from "../api";
 import { t } from "../i18n";
-import { asOfLabel, isPast } from "../format";
+import { asOfLabel, timelineOf } from "../format";
 import NoticeCard from "./NoticeCard";
+import Listen from "./Listen";
 
 interface Props {
   lang: Lang;
@@ -23,11 +24,19 @@ export default function Results({ lang, job, onReset }: Props) {
   const asOf = job.as_of!;
   const lines = (lang === "hi" ? job.digest_lines_hi : job.digest_lines_en) ?? [];
   const text = (lang === "hi" ? job.digest_hi : job.digest_en) ?? "";
-  const [upcoming, past] = useMemo(() => {
-    const all = [...(job.notices ?? [])].sort((a, b) => sortKey(a) - sortKey(b));
-    return [all.filter((n) => !isPast(n, asOf)), all.filter((n) => isPast(n, asOf)).reverse()];
-  }, [job.notices, asOf]);
+  const audio = job.audio?.[lang];
   const [copied, setCopied] = useState(false);
+
+  const groups = useMemo(() => {
+    const all = [...(job.notices ?? [])].sort((a, b) => sortKey(a) - sortKey(b));
+    const of = (...kinds: string[]) => all.filter((n) => kinds.includes(timelineOf(n, asOf)));
+    return { upcoming: of("upcoming", "undated"), ongoing: of("ongoing"), past: of("past").reverse() };
+  }, [job.notices, asOf]);
+
+  const calendarCount = [...groups.upcoming, ...groups.ongoing].filter(
+    (n) => (n.start || n.end) && n.status !== "cancelled",
+  ).length;
+  const hasIndexes = (job.notices ?? []).every((n) => n.n !== undefined);
 
   const copy = async () => {
     try {
@@ -46,6 +55,13 @@ export default function Results({ lang, job, onReset }: Props) {
     { n: stats.in_digest, label: s.funnelDigest },
   ];
   const reasons = Object.entries(stats.drop_reasons ?? {}).sort((a, b) => b[1] - a[1]);
+  const cards = (list: Notice[]) => (
+    <div className="notices">
+      {list.map((n, i) => (
+        <NoticeCard key={n.n ?? i} notice={n} asOf={asOf} lang={lang} jobId={job.jobId} />
+      ))}
+    </div>
+  );
 
   return (
     <div className="results">
@@ -86,11 +102,13 @@ export default function Results({ lang, job, onReset }: Props) {
             </a>
           </div>
         </div>
+        {audio && <Listen src={audio} lang={lang} />}
         {lines.length ? (
           <ol className="digest-lines">
             {lines.map((l, i) => {
-              const cancelled = /^(CANCELLED:|रद्द:)/.test(l);
-              const review = /\((check the original message|मूल संदेश देखें)\)$/.test(l);
+              const src = job.notices?.[job.digest_notice_ids?.[i] ?? -1];
+              const cancelled = src?.status === "cancelled";
+              const review = src?.date_status === "needs_review";
               return (
                 <li key={i} className={cancelled ? "cancelled" : ""}>
                   {l}
@@ -102,30 +120,39 @@ export default function Results({ lang, job, onReset }: Props) {
         ) : (
           <p>{s.nothing}</p>
         )}
+        {hasIndexes && calendarCount > 0 && (
+          <div className="digest-foot">
+            <a className="btn ghost small" href={calendarUrl(job.jobId, lang)}>
+              📅 {s.addAll} ({calendarCount})
+            </a>
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="all-h">
         <h2 id="all-h" className="section-title">
-          {s.allNotices} <span className="count">{upcoming.length}</span>
+          {s.allNotices} <span className="count">{groups.upcoming.length}</span>
         </h2>
-        <div className="notices">
-          {upcoming.map((n, i) => (
-            <NoticeCard key={i} notice={n} asOf={asOf} lang={lang} />
-          ))}
-        </div>
-        {past.length > 0 && (
-          <details className="past">
-            <summary>
-              {s.earlier} <span className="count">{past.length}</span>
-            </summary>
-            <div className="notices">
-              {past.map((n, i) => (
-                <NoticeCard key={i} notice={n} asOf={asOf} lang={lang} />
-              ))}
-            </div>
-          </details>
-        )}
+        {cards(groups.upcoming)}
       </section>
+
+      {groups.ongoing.length > 0 && (
+        <section aria-labelledby="ongoing-h" className="group">
+          <h2 id="ongoing-h" className="section-title">
+            {s.ongoing} <span className="count">{groups.ongoing.length}</span>
+          </h2>
+          {cards(groups.ongoing)}
+        </section>
+      )}
+
+      {groups.past.length > 0 && (
+        <details className="past">
+          <summary>
+            {s.earlier} <span className="count">{groups.past.length}</span>
+          </summary>
+          {cards(groups.past)}
+        </details>
+      )}
 
       <div className="again">
         <button className="btn primary" onClick={onReset}>
