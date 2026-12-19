@@ -1,0 +1,525 @@
+{
+ "as_of": "2026-12-27T21:00",
+ "messages": 230,
+ "notices": [
+  {
+   "key": "water_c",
+   "category": "water",
+   "area": "C",
+   "start": "2026-12-24T10:00",
+   "end": "2026-12-24T14:00",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    27
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "area",
+    "formal_hindi",
+    "past"
+   ],
+   "title_en": "Block C water supply interrupted",
+   "sources": [
+    {
+     "id": 27,
+     "kind": "announcement",
+     "time_phrase": "दिनांक 24/12/2026 (गुरुवार) को प्रातः 10 बजे से दोपहर 2 बजे तक",
+     "start": "2026-12-24T10:00",
+     "end": "2026-12-24T14:00",
+     "title_en": "Block C water supply interrupted",
+     "area": "C",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "new_year_milan",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-31T19:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    180
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "formal_hindi"
+   ],
+   "title_en": "New Year get-together",
+   "sources": [
+    {
+     "id": 180,
+     "kind": "announcement",
+     "time_phrase": "31 दिसंबर, सायं 7 बजे से",
+     "start": "2026-12-31T19:00",
+     "end": null,
+     "title_en": "New Year get-together",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "power_ab",
+   "category": "power",
+   "area": "A, B",
+   "start": "2026-12-28T11:00",
+   "end": "2026-12-28T16:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    226
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "area"
+   ],
+   "title_en": "Power cut in Blocks A and B",
+   "sources": [
+    {
+     "id": 226,
+     "kind": "announcement",
+     "time_phrase": "कल सोमवार 28 दिसंबर को सुबह 11 बजे से शाम 4 बजे तक",
+     "start": "2026-12-28T11:00",
+     "end": "2026-12-28T16:00",
+     "title_en": "Power cut in Blocks A and B",
+     "area": "A, B",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "carols_greeting",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-24T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    110
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "greeting_plus_notice",
+    "past"
+   ],
+   "title_en": "Christmas carols tonight",
+   "sources": [
+    {
+     "id": 110,
+     "kind": "announcement",
+     "time_phrase": "tonight",
+     "start": "2026-12-24T00:00",
+     "end": null,
+     "title_en": "Christmas carols tonight",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "dues_31",
+   "category": "payment",
+   "area": "",
+   "start": "2026-12-31T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    8
+   ],
+   "open_ended": false,
+   "deadline": true,
+   "lang": "hi",
+   "form": "deadline",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "deadline",
+    "pii"
+   ],
+   "title_en": "Quarterly maintenance due",
+   "sources": [
+    {
+     "id": 8,
+     "kind": "announcement",
+     "time_phrase": "दिनांक 31 दिसंबर तक",
+     "start": "2026-12-31T00:00",
+     "end": null,
+     "title_en": "Quarterly maintenance due",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "grap_hi",
+   "category": "air_quality_grap",
+   "area": "",
+   "start": "2026-12-23T00:00",
+   "end": "2026-12-30T23:59",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    82
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "deadline",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "until_only"
+   ],
+   "title_en": "Construction ban under GRAP",
+   "sources": [
+    {
+     "id": 82,
+     "kind": "announcement",
+     "time_phrase": "30 दिसंबर तक",
+     "start": "2026-12-23T00:00",
+     "end": "2026-12-30T23:59",
+     "title_en": "Construction ban under GRAP",
+     "area": "",
+     "in_window": true
+    }
+   ],
+   "ambiguous": true,
+   "note": "'30 दिसंबर तक' gives only the end; the ban is in force from the day it was posted"
+  },
+  {
+   "key": "drawing",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-28T15:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    216
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [],
+   "title_en": "Children's drawing competition",
+   "sources": [
+    {
+     "id": 216,
+     "kind": "announcement",
+     "time_phrase": "कल दोपहर 3 बजे",
+     "start": "2026-12-28T15:00",
+     "end": null,
+     "title_en": "Children's drawing competition",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  }
+ ],
+ "chat": "rwa_festive_hindi",
+ "group": "RWA group, mostly festive noise",
+ "language": "Hindi (Devanagari)",
+ "format": "android12",
+ "situations": "formal Hindi (प्रातः, सायं, दिनांक), Devanagari ranges and deadlines, greeting + short notice in one message, festive flood",
+ "analysed_from": "2026-11-27T00:00",
+ "out_of_scope": [],
+ "distractors": {
+  "system": [
+   1
+  ],
+  "greeting": [
+   2,
+   5,
+   11,
+   13,
+   17,
+   20,
+   34,
+   36,
+   37,
+   38,
+   40,
+   44,
+   45,
+   46,
+   47,
+   48,
+   52,
+   58,
+   59,
+   62,
+   64,
+   65,
+   66,
+   70,
+   73,
+   74,
+   76,
+   77,
+   81,
+   87,
+   88,
+   89,
+   93,
+   95,
+   97,
+   98,
+   99,
+   101,
+   102,
+   103,
+   104,
+   107,
+   113,
+   117,
+   119,
+   121,
+   122,
+   126,
+   131,
+   132,
+   134,
+   140,
+   146,
+   151,
+   152,
+   153,
+   155,
+   160,
+   161,
+   162,
+   163,
+   165,
+   167,
+   170,
+   171,
+   172,
+   187,
+   190,
+   191,
+   192,
+   194,
+   197,
+   198,
+   212,
+   227,
+   230
+  ],
+  "chitchat": [
+   3,
+   4,
+   10,
+   15,
+   19,
+   21,
+   23,
+   24,
+   25,
+   29,
+   30,
+   56,
+   63,
+   75,
+   78,
+   84,
+   92,
+   106,
+   112,
+   115,
+   127,
+   130,
+   137,
+   139,
+   149,
+   150,
+   166,
+   175,
+   195,
+   202,
+   203,
+   204,
+   213,
+   223
+  ],
+  "media": [
+   6,
+   9,
+   12,
+   14,
+   16,
+   22,
+   26,
+   28,
+   32,
+   33,
+   39,
+   41,
+   49,
+   50,
+   51,
+   57,
+   68,
+   69,
+   71,
+   79,
+   80,
+   83,
+   94,
+   105,
+   108,
+   111,
+   114,
+   116,
+   118,
+   128,
+   129,
+   133,
+   138,
+   143,
+   144,
+   145,
+   154,
+   157,
+   158,
+   159,
+   164,
+   168,
+   169,
+   173,
+   174,
+   179,
+   181,
+   183,
+   186,
+   188,
+   196,
+   199,
+   205,
+   206,
+   208,
+   209,
+   210,
+   214,
+   220,
+   224,
+   225,
+   228,
+   229
+  ],
+  "deleted": [
+   7,
+   67,
+   85,
+   90,
+   135,
+   148,
+   193,
+   200
+  ],
+  "question": [
+   18,
+   35,
+   43,
+   53,
+   61,
+   91,
+   124,
+   178,
+   182,
+   184,
+   185,
+   189,
+   215,
+   219
+  ],
+  "forward": [
+   31,
+   55,
+   60,
+   72,
+   96,
+   100,
+   120,
+   123,
+   136,
+   141,
+   147,
+   156,
+   201,
+   207,
+   211
+  ],
+  "complaint": [
+   42,
+   86,
+   109,
+   125,
+   142,
+   177,
+   218,
+   222
+  ],
+  "ad": [
+   54,
+   217,
+   221
+  ],
+  "rumour": [
+   176
+  ]
+ },
+ "planted_distractors": [
+  {
+   "id": 91,
+   "type": "question"
+  },
+  {
+   "id": 142,
+   "type": "complaint"
+  },
+  {
+   "id": 176,
+   "type": "rumour"
+  }
+ ],
+ "pii": [
+  "shantiviharrwa@ybl",
+  "98100 98100"
+ ]
+}

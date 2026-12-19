@@ -1,0 +1,637 @@
+{
+ "as_of": "2026-12-18T18:30",
+ "messages": 260,
+ "notices": [
+  {
+   "key": "power_sun",
+   "category": "power",
+   "area": "",
+   "start": "2026-12-20T08:00",
+   "end": "2026-12-20T18:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    166
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [],
+   "title_en": "Planned power shutdown",
+   "sources": [
+    {
+     "id": 166,
+     "kind": "announcement",
+     "time_phrase": "Sunday 20 Dec, 8:00 AM to 6:00 PM",
+     "start": "2026-12-20T08:00",
+     "end": "2026-12-20T18:00",
+     "title_en": "Planned power shutdown",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "fire_drill",
+   "category": "other",
+   "area": "",
+   "start": "2026-12-19T11:30",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    78,
+    195
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "update_time",
+    "rescheduled"
+   ],
+   "title_en": "Fire evacuation drill",
+   "sources": [
+    {
+     "id": 78,
+     "kind": "announcement",
+     "time_phrase": "Thursday 17 Dec at 11:00 AM",
+     "start": "2026-12-17T11:00",
+     "end": null,
+     "title_en": "Fire evacuation drill",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 195,
+     "kind": "update",
+     "time_phrase": "Saturday 19 Dec, 11:30 AM",
+     "start": "2026-12-19T11:30",
+     "end": null,
+     "title_en": "Fire drill rescheduled to Saturday",
+     "area": "",
+     "in_window": true
+    }
+   ],
+   "ambiguous": true,
+   "note": "category: a fire drill could be other or security"
+  },
+  {
+   "key": "parking_b2",
+   "category": "maintenance",
+   "area": "Basement B2",
+   "start": "2026-12-21T00:00",
+   "end": "2026-12-23T23:59",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    206
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "range",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "multi_day",
+    "area"
+   ],
+   "title_en": "B2 parking closed",
+   "sources": [
+    {
+     "id": 206,
+     "kind": "announcement",
+     "time_phrase": "from 21 Dec to 23 Dec",
+     "start": "2026-12-21T00:00",
+     "end": "2026-12-23T23:59",
+     "title_en": "B2 parking closed",
+     "area": "Basement B2",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "visitor_rule",
+   "category": "security",
+   "area": "",
+   "start": "2026-12-14T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    93
+   ],
+   "open_ended": true,
+   "deadline": false,
+   "lang": "en",
+   "form": "open",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "open_ended"
+   ],
+   "title_en": "Visitors must pre-register",
+   "sources": [
+    {
+     "id": 93,
+     "kind": "announcement",
+     "time_phrase": "From Monday 14 Dec",
+     "start": "2026-12-14T00:00",
+     "end": null,
+     "title_en": "Visitors must pre-register",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "pest_5_9",
+   "category": "maintenance",
+   "area": "Floors 5-9",
+   "start": "2026-12-18T19:00",
+   "end": "2026-12-18T22:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    235
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "area"
+   ],
+   "title_en": "Pest control in pantries",
+   "sources": [
+    {
+     "id": 235,
+     "kind": "announcement",
+     "time_phrase": "tomorrow, 7 PM to 10 PM",
+     "start": "2026-12-18T19:00",
+     "end": "2026-12-18T22:00",
+     "title_en": "Pest control in pantries",
+     "area": "Floors 5-9",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "xmas_potluck",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-24T13:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    211
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [],
+   "title_en": "Christmas potluck",
+   "sources": [
+    {
+     "id": 211,
+     "kind": "announcement",
+     "time_phrase": "Thursday 24 Dec, 1 PM",
+     "start": "2026-12-24T13:00",
+     "end": null,
+     "title_en": "Christmas potluck",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "water_1_4",
+   "category": "water",
+   "area": "Floors 1-4",
+   "start": "2026-12-18T14:00",
+   "end": "2026-12-18T16:00",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    247
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "past",
+    "area"
+   ],
+   "title_en": "Washroom water off",
+   "sources": [
+    {
+     "id": 247,
+     "kind": "announcement",
+     "time_phrase": "today from 2 PM to 4 PM",
+     "start": "2026-12-18T14:00",
+     "end": "2026-12-18T16:00",
+     "title_en": "Washroom water off",
+     "area": "Floors 1-4",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "lift4",
+   "category": "lift",
+   "area": "",
+   "start": "2026-12-19T09:00",
+   "end": "2026-12-19T13:00",
+   "status": "cancelled",
+   "in_digest": true,
+   "source_message_ids": [
+    188,
+    253
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement",
+    "cancellation"
+   ],
+   "situations": [
+    "cancel"
+   ],
+   "title_en": "Service lift AMC servicing",
+   "sources": [
+    {
+     "id": 188,
+     "kind": "announcement",
+     "time_phrase": "Saturday 19 Dec, 9 AM–1 PM",
+     "start": "2026-12-19T09:00",
+     "end": "2026-12-19T13:00",
+     "title_en": "Service lift AMC servicing",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 253,
+     "kind": "cancellation",
+     "time_phrase": "Saturday",
+     "start": "2026-12-19T00:00",
+     "end": null,
+     "title_en": "Service lift servicing called off",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "isp_window",
+   "category": "maintenance",
+   "area": "",
+   "start": "2026-12-19T02:00",
+   "end": "2026-12-19T04:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    237
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "weekday",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "night"
+   ],
+   "title_en": "Internet leased line maintenance",
+   "sources": [
+    {
+     "id": 237,
+     "kind": "announcement",
+     "time_phrase": "Saturday 19 Dec, 2 AM to 4 AM",
+     "start": "2026-12-19T02:00",
+     "end": "2026-12-19T04:00",
+     "title_en": "Internet leased line maintenance",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  }
+ ],
+ "chat": "office_building",
+ "group": "Office / commercial building",
+ "language": "English",
+ "format": "android12_upper",
+ "situations": "'rescheduled to <new date>' (update, not cancellation), 'called off', floors as areas, past same-day notice, overnight maintenance window, open-ended rule",
+ "analysed_from": "2026-11-18T00:00",
+ "out_of_scope": [],
+ "distractors": {
+  "system": [
+   1
+  ],
+  "chitchat": [
+   2,
+   12,
+   17,
+   22,
+   23,
+   24,
+   28,
+   33,
+   35,
+   37,
+   39,
+   43,
+   46,
+   54,
+   60,
+   61,
+   62,
+   63,
+   64,
+   66,
+   67,
+   69,
+   70,
+   73,
+   74,
+   76,
+   83,
+   87,
+   90,
+   92,
+   94,
+   99,
+   102,
+   106,
+   107,
+   108,
+   114,
+   122,
+   123,
+   130,
+   132,
+   135,
+   137,
+   139,
+   141,
+   142,
+   146,
+   147,
+   154,
+   155,
+   156,
+   157,
+   159,
+   160,
+   163,
+   170,
+   172,
+   174,
+   175,
+   178,
+   180,
+   181,
+   183,
+   184,
+   185,
+   191,
+   197,
+   199,
+   200,
+   203,
+   205,
+   216,
+   219,
+   220,
+   221,
+   222,
+   223,
+   227,
+   231,
+   232,
+   236,
+   239,
+   241,
+   243,
+   244,
+   249,
+   250,
+   251,
+   254,
+   256,
+   257,
+   258
+  ],
+  "media": [
+   3,
+   4,
+   8,
+   9,
+   16,
+   18,
+   21,
+   30,
+   31,
+   36,
+   41,
+   42,
+   48,
+   49,
+   50,
+   51,
+   52,
+   56,
+   80,
+   95,
+   96,
+   101,
+   104,
+   105,
+   112,
+   125,
+   133,
+   186,
+   187,
+   189,
+   192,
+   193,
+   196,
+   201,
+   228,
+   234
+  ],
+  "complaint": [
+   5,
+   7,
+   10,
+   47,
+   81,
+   85,
+   86,
+   89,
+   113,
+   115,
+   118,
+   121,
+   128,
+   143,
+   149,
+   152,
+   168,
+   176,
+   190,
+   198,
+   217,
+   248
+  ],
+  "question": [
+   6,
+   11,
+   14,
+   15,
+   20,
+   25,
+   26,
+   32,
+   40,
+   55,
+   65,
+   71,
+   75,
+   82,
+   88,
+   91,
+   110,
+   111,
+   134,
+   138,
+   145,
+   148,
+   151,
+   153,
+   158,
+   173,
+   204,
+   207,
+   212,
+   214,
+   224,
+   225,
+   226,
+   246,
+   255
+  ],
+  "forward": [
+   13,
+   19,
+   29,
+   38,
+   45,
+   53,
+   57,
+   72,
+   117,
+   120,
+   127,
+   131,
+   167,
+   171,
+   209,
+   218,
+   230,
+   233,
+   245
+  ],
+  "greeting": [
+   27,
+   34,
+   58,
+   59,
+   79,
+   98,
+   100,
+   109,
+   124,
+   129,
+   136,
+   140,
+   144,
+   162,
+   164,
+   169,
+   177,
+   182,
+   215,
+   229,
+   238,
+   252,
+   259,
+   260
+  ],
+  "deleted": [
+   44,
+   68,
+   77,
+   84,
+   119,
+   126,
+   165,
+   179,
+   208,
+   213,
+   240
+  ],
+  "ad": [
+   97,
+   103,
+   116,
+   150,
+   161,
+   194,
+   202,
+   210,
+   242
+  ]
+ },
+ "planted_distractors": [
+  {
+   "id": 116,
+   "type": "ad"
+  },
+  {
+   "id": 255,
+   "type": "question"
+  }
+ ],
+ "pii": [
+  "98765 11122",
+  "facility.desk@cybergreens.example.in",
+  "0124-4567890"
+ ]
+}

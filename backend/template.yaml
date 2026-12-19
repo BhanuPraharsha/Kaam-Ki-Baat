@@ -153,6 +153,9 @@ Resources:
           BEDROCK_REGION: !Ref BedrockRegion
           LLM_CHUNK_SIZE: "40"
           LLM_PARALLEL: "4"
+          LLM_TIMEOUT: "120"      # seconds per model call
+          ANALYSE_DAYS: "30"      # only the last N days of the chat go to the model
+          MAX_CANDIDATES: "2000"  # and at most this many messages (newest first): keeps a job well inside 10 min
           DIGEST_HORIZON_HOURS: "48"
           DIGEST_LIMIT: "6"
           POLLY_VOICE: Kajal
@@ -180,6 +183,8 @@ Resources:
                   - { Name: prefix, Value: uploads/ }
       EventInvokeConfig:
         MaximumRetryAttempts: 0
+        # A queued upload event older than this is dropped; GET /jobs then reports the job as failed.
+        MaximumEventAgeInSeconds: 300
 
 Outputs:
   ApiUrl:

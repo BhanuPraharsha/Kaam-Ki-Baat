@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
 from . import IST
+from .hindi import romanise
 from .models import CONFIRMED, INFERRED, NEEDS_REVIEW, NO_DATE, Notice
 
 _MONTHS = {
@@ -58,6 +59,16 @@ _DATE_TEXT = re.compile(
 )
 # "24/12", "24/12/26", "24-12-2026". A bare "10-2" is a time range, not a date.
 _DATE_NUM = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b|\b(\d{1,2})[.-](\d{1,2})[.-](\d{2,4})\b")
+_MONTH_ALT = "|".join(sorted(_MONTHS, key=len, reverse=True))
+# "20 se 31 Dec", "20-25 Dec", "20th to 25th December": two days sharing one month.
+_SHARED_MONTH_RANGE = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:se|to|till|until|-|–|—)\s*(\d{1,2})(?:st|nd|rd|th)?\s*(?:of\s+)?(" + _MONTH_ALT + r")\b",
+    re.I,
+)
+# What may stand between two dates for them to be one range ("20 Dec se 25 Dec", "Dec 20 - Jan 2").
+_RANGE_JOIN = re.compile(r"^\s*(?:se|to|till|until|upto|-|–|—)\s*$", re.I)
+_UNTIL_BEFORE = re.compile(r"\b(?:till|until|upto|up\s+to|by|before)\s*$", re.I)
+_UNTIL_AFTER = re.compile(r"^\s*(?:tak|(?:ke|se)\s+pehle)\b", re.I)
 _WEEKDAY_RE = re.compile(r"\b(" + "|".join(sorted(_WEEKDAY_WORD, key=len, reverse=True)) + r")\b", re.I)
 
 _PART = [
@@ -151,6 +162,49 @@ def _resolve_day(phrase: str, anchor: datetime) -> tuple[date | None, bool]:
     return None, False
 
 
+def _dates_in(phrase: str, anchor: date) -> list[tuple[int, int, date]]:
+    """Every calendar date written in the phrase, as (start, end, date), in order of appearance."""
+    found = []
+    for m in _DATE_TEXT.finditer(phrase):
+        d, mon = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+        r = _roll_year(anchor, _MONTHS[mon.lower()], int(d))
+        if r:
+            found.append((m.start(), m.end(), r))
+    for m in _DATE_NUM.finditer(phrase):
+        g = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (m.group(4), m.group(5), m.group(6))
+        if any(a <= m.start() < b for a, b, _ in found) or not (int(g[1]) <= 12 and int(g[0]) <= 31):
+            continue
+        try:
+            r = date(int(g[2]) + (2000 if int(g[2]) < 100 else 0), int(g[1]), int(g[0])) if g[2] else \
+                _roll_year(anchor, int(g[1]), int(g[0]))
+        except ValueError:
+            r = None
+        if r:
+            found.append((m.start(), m.end(), r))
+    return sorted(found)
+
+
+def _day_span(phrase: str, anchor: date) -> tuple[date | None, date] | None:
+    """(first day, last day) for a range of days, (None, day) for "until a day", else None."""
+    m = _SHARED_MONTH_RANGE.search(phrase)
+    if m:
+        mon = _MONTHS[m.group(3).lower()]
+        d2 = _roll_year(anchor, mon, int(m.group(2)))
+        d1 = _roll_year(anchor, mon, int(m.group(1)))
+        if d1 and d2 and d1 < d2:
+            return d1, d2
+    found = _dates_in(phrase, anchor)
+    if len(found) >= 2:
+        (_, e1, d1), (s2, _, d2) = found[0], found[1]
+        if _RANGE_JOIN.match(phrase[e1:s2]) and d1 < d2 <= d1 + timedelta(days=120):
+            return d1, d2
+    if len(found) == 1:
+        s1, e1, d1 = found[0]
+        if _UNTIL_BEFORE.search(phrase[:s1]) or _UNTIL_AFTER.match(phrase[e1:]):
+            return None, d1
+    return None
+
+
 def _roll_year(anchor: date, month: int, day: int) -> date | None:
     try:
         d = date(anchor.year, month, day)
@@ -174,7 +228,15 @@ def resolve(phrase: str, anchor: datetime) -> Resolved | None:
     """Turn a time phrase into a datetime range, relative to the message timestamp."""
     if not phrase or not phrase.strip():
         return None
+    phrase = romanise(phrase)  # "कल सुबह 10 से 2" -> "kal subah 10 se 2"
     anchor = anchor.astimezone(IST)
+    span = _day_span(phrase, anchor.date())
+    if span:
+        first, last = span
+        end = datetime.combine(last, time(23, 59), IST)
+        if first is None:  # "31 Dec tak", "pay by 25 Dec": a deadline at the end of that day
+            return Resolved(None, end, False, True)
+        return Resolved(datetime.combine(first, time(0), IST), end, True, True)
     day, explicit = _resolve_day(phrase, anchor)
     part = _part_of_day(phrase)
     tp = _strip_dates(phrase)
@@ -234,7 +296,11 @@ def resolve(phrase: str, anchor: datetime) -> Resolved | None:
         return Resolved(datetime.combine(day, time(0), IST), None, True, explicit)
 
     start = datetime.combine(day, start_t, IST) if start_t else None
-    end = datetime.combine(day, end_t, IST) if end_t else None
+    end_day = day
+    found = _dates_in(phrase, anchor.date())
+    if start_t and end_t and len(found) >= 2 and day < found[1][2] <= day + timedelta(days=120):
+        end_day = found[1][2]  # "20 Dec 10 am se 22 Dec 6 pm"
+    end = datetime.combine(end_day, end_t, IST) if end_t else None
     if start and end and end <= start:
         end += timedelta(days=1)  # overnight, e.g. "raat 11 se subah 5"
     return Resolved(start, end, False, explicit)
@@ -277,7 +343,7 @@ def validate(notice: Notice, anchor: datetime) -> Notice:
     else:
         notice.start, notice.end, notice.all_day = det.start, det.end, det.all_day
         if det.all_day:
-            agree = _same_day(det.start, ms)
+            agree = _same_day(det.start, ms) and (det.end is None or me is None or _same_day(det.end, me))
         elif det.start is None:
             agree = _close(det.end, me)
         else:

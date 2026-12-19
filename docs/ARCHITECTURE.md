@@ -262,8 +262,8 @@ The LLM reads the phrase. **Code decides the final date.**
 
 | PK | SK | Attributes |
 |---|---|---|
-| `JOB#<jobId>` | `META` | `status` (`PENDING`/`PROCESSING`/`DONE`/`FAILED`), `progress`, `created_at`, `file_key`, `stats`, `as_of`, `digest_en`, `digest_hi`, `digest_lines_en/hi`, `audio_keys` (P3), `error`, `ttl` |
-| `JOB#<jobId>` | `NOTICE#<nnn>` | notice fields (§5.4) + `date_status`, `status`, `timeline`, `n`, `sources` (anonymised text) |
+| `JOB#<jobId>` | `META` | `status` (`PENDING`/`PROCESSING`/`DONE`/`FAILED`), `progress`, `created_at`, `updated_at` (heartbeat), `file_key`, `stats`, `as_of`, `digest_en`, `digest_hi`, `digest_lines_en/hi`, `audio_keys` (P3), `error`, `error_code`, `ttl` |
+| `JOB#<jobId>` | `NOTICE#<nnnn>` | notice fields (§5.4) + `date_status`, `status`, `timeline`, `n`, `sources` (anonymised text) |
 | `GROUP#<chatId>` (P5) | `MSG#<ts>#<msgId>` | Telegram message, `ttl` = 7 days |
 | `GROUP#<chatId>` (P5) | `NOTICE#<id>` | live notices for that group |
 
@@ -277,11 +277,16 @@ The LLM reads the phrase. **Code decides the final date.**
 | Method | Path | Body / response | Lambda |
 |---|---|---|---|
 | `POST` | `/uploads` | `{filename}` → `{jobId, uploadUrl}` | `create_upload` |
-| `GET` | `/jobs/{jobId}` | → `{status, progress?, stats, digest_en, digest_hi, notices[], audio?: {hi, en}}` | `get_job` |
+| `GET` | `/jobs/{jobId}` | → `{status, progress?, error?, error_code?, stats, digest_en, digest_hi, notices[], audio?: {hi, en}}` | `get_job` |
 | `GET` | `/jobs/{jobId}/calendar.ics[?n=&lang=]` | → `text/calendar` | `get_calendar` |
 | `POST` | `/telegram/webhook` (P5) | Telegram update; verified by the secret-token header | `telegram_ingest` |
 
-CORS on the HTTP API allows the Amplify domain and `http://localhost:5173`.
+CORS: the `AllowedOrigin` template parameter (default `*`: the API uses no cookies or credentials, so this only
+lets any page read public job results by id). Set it to the Amplify domain to lock it down.
+
+Errors: bad input → `400`, unknown job → `404`. A failed job has `status: FAILED`, an English `error` and an
+`error_code` (`not_whatsapp`, `bad_zip`, `no_chat_in_zip`, `too_large`, `ai_unavailable`, `timeout`,
+`upload_missing`, `internal`) that the page translates.
 
 ---
 
@@ -304,10 +309,10 @@ sequenceDiagram
     W->>A: POST /uploads
     A->>C: invoke
     C->>D: put JOB#id META (PENDING)
-    C-->>W: jobId + presigned PUT URL
-    W->>S: PUT file
+    C-->>W: jobId + presigned POST (≤ 5 MB)
+    W->>S: POST file
     S-->>P: ObjectCreated event
-    P->>D: status PROCESSING
+    P->>D: claim: PENDING → PROCESSING (conditional, so a repeated event is ignored)
     P->>P: parse → pre-filter → anonymise
     loop chunks of ~60 candidates
         P->>B: extract notices (JSON schema)
@@ -403,6 +408,19 @@ Kaam-Ki-Baat/
 - Telegram webhook (P5) is checked with `X-Telegram-Bot-Api-Secret-Token`; the bot token lives in SSM Parameter Store, never in the repo.
 - Prototype has no login; job IDs are random UUIDs. The README states this limitation.
 
+### 11.1 Limits and failure handling
+
+| Risk | Guard |
+|---|---|
+| Huge upload | S3 presigned POST `content-length-range` ≤ 5 MB; a `.zip` may expand to at most 25 MB of text (zip bomb) — measured 0.5 GB peak memory on the 1 GB Lambda |
+| Long chat runs past the 10-min Lambda limit | only the last `ANALYSE_DAYS` (30) whole days, at most `MAX_CANDIDATES` (2000) newest messages, go to the model; the page says when older ones were skipped |
+| Slow or failing model | 120 s per call (`LLM_TIMEOUT`), 2 tries per chunk; no new call starts in the last 150 s of the Lambda run; the job finishes with what was read and the page warns; if every chunk failed the job is `FAILED` (`ai_unavailable`), never an empty "nothing important" digest |
+| Lambda crash / timeout leaves a job `PROCESSING` | heartbeat `updated_at` on every progress write; `get_job` reports `FAILED` (`timeout`) after 12 min of silence, and a never-uploaded `PENDING` job after 20 min |
+| S3 delivers the event twice | conditional claim `PENDING → PROCESSING` in DynamoDB; Lambda retries off; a queued event older than 5 min is dropped |
+| Raw errors shown to users | only `JobError` messages (written for users) are shown; anything else is "Something went wrong" + `internal` |
+| Flaky mobile network while polling | the page retries (8 misses in a row) and keeps the `?job=` link; only a 4xx sends the user back to upload |
+| Cost / abuse | HTTP API throttling (10 rps, burst 20); each upload costs at most 50 model calls (`MAX_CANDIDATES` / 40) |
+
 ---
 
 ## 12. Configuration
@@ -416,6 +434,9 @@ Kaam-Ki-Baat/
 | `TABLE_NAME` | Lambda env (from SAM) | `kkb` |
 | `UPLOAD_BUCKET` | Lambda env (from SAM) | generated |
 | `DIGEST_HORIZON_HOURS` | Lambda env | `48` |
+| `LLM_TIMEOUT` | Lambda env | `120` (seconds per model call) |
+| `ANALYSE_DAYS` | Lambda env | `30` |
+| `MAX_CANDIDATES` | Lambda env | `2000` |
 | `VITE_API_URL` | Amplify env var / `web/.env.local` | API Gateway URL from `sam deploy` output |
 
 ---

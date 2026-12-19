@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { calendarUrl, type Job, type Lang, type Notice } from "../api";
 import { t } from "../i18n";
-import { asOfLabel, timelineOf } from "../format";
+import { asOfLabel, shortDate, timelineOf } from "../format";
 import NoticeCard from "./NoticeCard";
 import Listen from "./Listen";
 
@@ -73,6 +73,16 @@ export default function Results({ lang, job, onReset }: Props) {
           </div>
         ))}
       </section>
+      {stats.analysed_from && (stats.skipped_old || stats.skipped_cap) ? (
+        <p className="note" role="note">
+          {s.analysedFrom(shortDate(stats.analysed_from, lang), (stats.skipped_old ?? 0) + (stats.skipped_cap ?? 0))}
+        </p>
+      ) : null}
+      {(stats.llm_failed_chunks ?? 0) > 0 && (
+        <p className="note warn" role="note">
+          {s.partial}
+        </p>
+      )}
       {reasons.length > 0 && (
         <p className="noise muted">
           {s.dropped}: {reasons.map(([k, v]) => `${v} ${s.reasons[k] ?? k}`).join(" · ")}

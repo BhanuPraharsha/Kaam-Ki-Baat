@@ -1,0 +1,519 @@
+{
+ "as_of": "2026-12-20T19:00",
+ "messages": 170,
+ "notices": [
+  {
+   "key": "pmc_water",
+   "category": "water",
+   "area": "",
+   "start": "2026-12-19T06:00",
+   "end": "2026-12-19T18:00",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    153
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "past"
+   ],
+   "title_en": "PMC water supply off",
+   "sources": [
+    {
+     "id": 153,
+     "kind": "announcement",
+     "time_phrase": "tomorrow (Saturday) 6 am to 6 pm",
+     "start": "2026-12-19T06:00",
+     "end": "2026-12-19T18:00",
+     "title_en": "PMC water supply off",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "garbage_time",
+   "category": "other",
+   "area": "",
+   "start": "2026-12-16T08:30",
+   "end": "2026-12-16T09:30",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    115
+   ],
+   "open_ended": true,
+   "deadline": false,
+   "lang": "en",
+   "form": "open",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "open_ended"
+   ],
+   "title_en": "New garbage pickup timing",
+   "sources": [
+    {
+     "id": 115,
+     "kind": "announcement",
+     "time_phrase": "From Wednesday 16 Dec, 8:30–9:30 am",
+     "start": "2026-12-16T08:30",
+     "end": "2026-12-16T09:30",
+     "title_en": "New garbage pickup timing",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "gate_rfid_install",
+   "category": "maintenance",
+   "area": "",
+   "start": "2026-12-22T10:00",
+   "end": "2026-12-22T17:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    137
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [],
+   "title_en": "Boom barrier installation",
+   "sources": [
+    {
+     "id": 137,
+     "kind": "announcement",
+     "time_phrase": "Tuesday 22 Dec, 10 am to 5 pm",
+     "start": "2026-12-22T10:00",
+     "end": "2026-12-22T17:00",
+     "title_en": "Boom barrier installation",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "rfid_pay",
+   "category": "payment",
+   "area": "",
+   "start": "2026-12-21T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    138
+   ],
+   "open_ended": false,
+   "deadline": true,
+   "lang": "en",
+   "form": "deadline",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "deadline",
+    "pii"
+   ],
+   "title_en": "Pay for RFID tags",
+   "sources": [
+    {
+     "id": 138,
+     "kind": "announcement",
+     "time_phrase": "by Monday 21 Dec",
+     "start": "2026-12-21T00:00",
+     "end": null,
+     "title_en": "Pay for RFID tags",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "carols",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-23T19:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    129
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [],
+   "title_en": "Carol singing round the villas",
+   "sources": [
+    {
+     "id": 129,
+     "kind": "announcement",
+     "time_phrase": "Wednesday 23 Dec from 7 pm",
+     "start": "2026-12-23T19:00",
+     "end": null,
+     "title_en": "Carol singing round the villas",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "half_yearly_due",
+   "category": "payment",
+   "area": "",
+   "start": "2026-12-15T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    4
+   ],
+   "open_ended": false,
+   "deadline": true,
+   "lang": "en",
+   "form": "deadline",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "deadline",
+    "past",
+    "pii"
+   ],
+   "title_en": "Half-yearly maintenance due",
+   "sources": [
+    {
+     "id": 4,
+     "kind": "announcement",
+     "time_phrase": "due by 15 Dec",
+     "start": "2026-12-15T00:00",
+     "end": null,
+     "title_en": "Half-yearly maintenance due",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "theft_alert",
+   "category": "security",
+   "area": "",
+   "start": null,
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    160
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "none",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "undated"
+   ],
+   "title_en": "Thefts in nearby villas",
+   "sources": [
+    {
+     "id": 160,
+     "kind": "announcement",
+     "time_phrase": "",
+     "start": null,
+     "end": null,
+     "title_en": "Thefts in nearby villas",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "pool_closed",
+   "category": "maintenance",
+   "area": "",
+   "start": "2026-12-01T00:00",
+   "end": "2027-02-15T23:59",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    3
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "range",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "multi_day",
+    "from_today_till"
+   ],
+   "title_en": "Pool closed for winter",
+   "sources": [
+    {
+     "id": 3,
+     "kind": "announcement",
+     "time_phrase": "from today till 15 Feb",
+     "start": "2026-12-01T00:00",
+     "end": "2027-02-15T23:59",
+     "title_en": "Pool closed for winter",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "dg_test",
+   "category": "power",
+   "area": "",
+   "start": "2026-12-21T11:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    167
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [],
+   "title_en": "DG test run",
+   "sources": [
+    {
+     "id": 167,
+     "kind": "announcement",
+     "time_phrase": "Monday 21 Dec at 11 am",
+     "start": "2026-12-21T11:00",
+     "end": null,
+     "title_en": "DG test run",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  }
+ ],
+ "chat": "pune_villas_us_format",
+ "group": "Small villa community",
+ "language": "English + Marathi words",
+ "format": "us_android12",
+ "situations": "US month-first dates, new-style Paytm UPI handle (@ptyes), 'from today till <date>', payment split from the work notice, undated security alert",
+ "analysed_from": "2026-11-20T00:00",
+ "out_of_scope": [],
+ "distractors": {
+  "system": [
+   1
+  ],
+  "ad": [
+   2,
+   43,
+   70,
+   90,
+   94,
+   135
+  ],
+  "media": [
+   5,
+   27,
+   33,
+   34,
+   40,
+   41,
+   46,
+   47,
+   53,
+   58,
+   106,
+   108,
+   112,
+   114,
+   118,
+   122,
+   140,
+   150
+  ],
+  "question": [
+   6,
+   11,
+   16,
+   19,
+   25,
+   29,
+   38,
+   60,
+   77,
+   85,
+   120,
+   127,
+   130,
+   134,
+   139,
+   143,
+   151,
+   164,
+   166
+  ],
+  "chitchat": [
+   7,
+   9,
+   10,
+   12,
+   13,
+   14,
+   17,
+   22,
+   23,
+   26,
+   30,
+   35,
+   39,
+   44,
+   45,
+   54,
+   59,
+   62,
+   66,
+   71,
+   72,
+   73,
+   74,
+   75,
+   78,
+   80,
+   83,
+   87,
+   88,
+   89,
+   93,
+   95,
+   98,
+   99,
+   100,
+   103,
+   105,
+   110,
+   111,
+   117,
+   124,
+   128,
+   133,
+   136,
+   142,
+   144,
+   146,
+   149,
+   152,
+   154,
+   155,
+   157,
+   159,
+   161,
+   162,
+   163,
+   165,
+   168
+  ],
+  "deleted": [
+   8,
+   20,
+   21,
+   28,
+   57,
+   65,
+   68,
+   79,
+   84,
+   86,
+   91
+  ],
+  "complaint": [
+   15,
+   31,
+   48,
+   52,
+   64,
+   76,
+   104,
+   107,
+   113,
+   116,
+   121,
+   125,
+   126,
+   131,
+   132,
+   147,
+   148
+  ],
+  "greeting": [
+   18,
+   24,
+   32,
+   36,
+   37,
+   42,
+   49,
+   50,
+   51,
+   55,
+   56,
+   61,
+   63,
+   67,
+   69,
+   81,
+   82,
+   92,
+   96,
+   97,
+   101,
+   102,
+   109,
+   119,
+   123,
+   141,
+   145,
+   156,
+   158,
+   170
+  ],
+  "forward": [
+   169
+  ]
+ },
+ "planted_distractors": [
+  {
+   "id": 164,
+   "type": "question"
+  }
+ ],
+ "pii": [
+  "98220 33445",
+  "wpva@ptyes",
+  "treasurer.wpva@gmail.com",
+  "912010034567890"
+ ]
+}

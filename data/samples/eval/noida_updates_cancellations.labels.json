@@ -1,0 +1,883 @@
+{
+ "as_of": "2026-12-21T22:00",
+ "messages": 350,
+ "notices": [
+  {
+   "key": "tank_k_postponed",
+   "category": "water",
+   "area": "K",
+   "start": "2026-12-26T10:00",
+   "end": "2026-12-26T14:00",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    234,
+    339
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hinglish",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "area",
+    "postpone_with_new_date",
+    "update_time"
+   ],
+   "title_en": "Tower K tank cleaning",
+   "sources": [
+    {
+     "id": 234,
+     "kind": "announcement",
+     "time_phrase": "Tuesday 22 Dec, 10 am se 2 pm",
+     "start": "2026-12-22T10:00",
+     "end": "2026-12-22T14:00",
+     "title_en": "Tower K tank cleaning",
+     "area": "K",
+     "in_window": true
+    },
+    {
+     "id": 339,
+     "kind": "update",
+     "time_phrase": "Saturday 26 Dec, 10 se 2",
+     "start": "2026-12-26T10:00",
+     "end": "2026-12-26T14:00",
+     "title_en": "Tower K tank cleaning moved to 26 Dec",
+     "area": "K",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "power_extended",
+   "category": "power",
+   "area": "",
+   "start": "2026-12-23T10:00",
+   "end": "2026-12-23T16:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    258,
+    333
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hinglish",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "update_time"
+   ],
+   "title_en": "Power cut all towers",
+   "sources": [
+    {
+     "id": 258,
+     "kind": "announcement",
+     "time_phrase": "Wednesday 23 Dec, 10 am to 1 pm",
+     "start": "2026-12-23T10:00",
+     "end": "2026-12-23T13:00",
+     "title_en": "Power cut all towers",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 333,
+     "kind": "update",
+     "time_phrase": "Wednesday ab 10 se 4 baje tak",
+     "start": "2026-12-23T10:00",
+     "end": "2026-12-23T16:00",
+     "title_en": "Power cut extended to 4 pm",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "yoga_nahi_hoga",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-20T07:00",
+   "end": null,
+   "status": "cancelled",
+   "in_digest": false,
+   "source_message_ids": [
+    185,
+    294
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hinglish",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "cancellation"
+   ],
+   "situations": [
+    "cancel",
+    "past"
+   ],
+   "title_en": "Sunday yoga session",
+   "sources": [
+    {
+     "id": 185,
+     "kind": "announcement",
+     "time_phrase": "Sunday 20 Dec subah 7 baje",
+     "start": "2026-12-20T07:00",
+     "end": null,
+     "title_en": "Sunday yoga session",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 294,
+     "kind": "cancellation",
+     "time_phrase": "Kal",
+     "start": "2026-12-20T00:00",
+     "end": null,
+     "title_en": "Yoga session cancelled",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "carol_radd",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-24T20:00",
+   "end": null,
+   "status": "cancelled",
+   "in_digest": false,
+   "source_message_ids": [
+    160,
+    345
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hinglish",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "cancellation"
+   ],
+   "situations": [
+    "cancel"
+   ],
+   "title_en": "Christmas carol night",
+   "sources": [
+    {
+     "id": 160,
+     "kind": "announcement",
+     "time_phrase": "Thursday 24 Dec 8 pm",
+     "start": "2026-12-24T20:00",
+     "end": null,
+     "title_en": "Christmas carol night",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 345,
+     "kind": "cancellation",
+     "time_phrase": "",
+     "start": null,
+     "end": null,
+     "title_en": "Carol night cancelled",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "dues_extended",
+   "category": "payment",
+   "area": "",
+   "start": "2026-12-27T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    43,
+    283
+   ],
+   "open_ended": false,
+   "deadline": true,
+   "lang": "hinglish",
+   "form": "deadline",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "deadline",
+    "update_time"
+   ],
+   "title_en": "December maintenance due",
+   "sources": [
+    {
+     "id": 43,
+     "kind": "announcement",
+     "time_phrase": "last date 20 Dec",
+     "start": "2026-12-20T00:00",
+     "end": null,
+     "title_en": "December maintenance due",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 283,
+     "kind": "update",
+     "time_phrase": "27 Dec",
+     "start": "2026-12-27T00:00",
+     "end": null,
+     "title_en": "Maintenance deadline extended to 27 Dec",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "blood_camp",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-27T09:00",
+   "end": "2026-12-27T13:00",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    204,
+    330
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "update_place"
+   ],
+   "title_en": "Blood donation camp",
+   "sources": [
+    {
+     "id": 204,
+     "kind": "announcement",
+     "time_phrase": "Sunday 27 Dec, 9 am to 1 pm",
+     "start": "2026-12-27T09:00",
+     "end": "2026-12-27T13:00",
+     "title_en": "Blood donation camp",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 330,
+     "kind": "update",
+     "time_phrase": "",
+     "start": null,
+     "end": null,
+     "title_en": "Blood camp venue changed",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "lohri",
+   "category": "event",
+   "area": "",
+   "start": "2027-01-13T19:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    342
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hinglish",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "year_boundary"
+   ],
+   "title_en": "Lohri bonfire",
+   "sources": [
+    {
+     "id": 342,
+     "kind": "announcement",
+     "time_phrase": "13 Jan shaam 7 baje",
+     "start": "2027-01-13T19:00",
+     "end": null,
+     "title_en": "Lohri bonfire",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "gate_rule",
+   "category": "security",
+   "area": "",
+   "start": "2026-12-20T22:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    87,
+    314
+   ],
+   "open_ended": true,
+   "deadline": false,
+   "lang": "en",
+   "form": "open",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "open_ended",
+    "update_time"
+   ],
+   "title_en": "Main gate closing time",
+   "sources": [
+    {
+     "id": 87,
+     "kind": "announcement",
+     "time_phrase": "From 15 Dec, 11 pm",
+     "start": "2026-12-15T23:00",
+     "end": null,
+     "title_en": "Main gate closing time",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 314,
+     "kind": "update",
+     "time_phrase": "from tonight 10 pm",
+     "start": "2026-12-20T22:00",
+     "end": null,
+     "title_en": "Main gate now closes at 10 pm",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "pest_shifted",
+   "category": "maintenance",
+   "area": "K, L",
+   "start": "2026-12-20T11:00",
+   "end": "2026-12-20T16:00",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    150,
+    241
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hinglish",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "area",
+    "update_time",
+    "past"
+   ],
+   "title_en": "Pest control in K and L",
+   "sources": [
+    {
+     "id": 150,
+     "kind": "announcement",
+     "time_phrase": "Saturday 19 Dec, 11 am se 4 pm",
+     "start": "2026-12-19T11:00",
+     "end": "2026-12-19T16:00",
+     "title_en": "Pest control in K and L",
+     "area": "K, L",
+     "in_window": true
+    },
+    {
+     "id": 241,
+     "kind": "update",
+     "time_phrase": "Sunday 20 Dec",
+     "start": "2026-12-20T00:00",
+     "end": null,
+     "title_en": "Pest control shifted to Sunday",
+     "area": "K, L",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "stp_cancel",
+   "category": "maintenance",
+   "area": "",
+   "start": "2026-12-22T14:00",
+   "end": "2026-12-22T18:00",
+   "status": "cancelled",
+   "in_digest": true,
+   "source_message_ids": [
+    285,
+    347
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "cancellation"
+   ],
+   "situations": [
+    "cancel"
+   ],
+   "title_en": "STP maintenance",
+   "sources": [
+    {
+     "id": 285,
+     "kind": "announcement",
+     "time_phrase": "Tuesday 22 Dec, 2 pm to 6 pm",
+     "start": "2026-12-22T14:00",
+     "end": "2026-12-22T18:00",
+     "title_en": "STP maintenance",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 347,
+     "kind": "cancellation",
+     "time_phrase": "Tuesday",
+     "start": "2026-12-22T00:00",
+     "end": null,
+     "title_en": "STP maintenance cancelled",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "bus_timing",
+   "category": "school",
+   "area": "",
+   "start": "2026-12-21T07:45",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    296
+   ],
+   "open_ended": true,
+   "deadline": false,
+   "lang": "en",
+   "form": "open",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "open_ended"
+   ],
+   "title_en": "School bus route 5 new timing",
+   "sources": [
+    {
+     "id": 296,
+     "kind": "announcement",
+     "time_phrase": "from Monday 21 Dec 7:45",
+     "start": "2026-12-21T07:45",
+     "end": null,
+     "title_en": "School bus route 5 new timing",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  }
+ ],
+ "chat": "noida_updates_cancellations",
+ "group": "Delhi-NCR housing society (updates and cancellations)",
+ "language": "Hinglish + English",
+ "format": "android12_nnbsp",
+ "situations": "postponed to a new date, extended time, 'nahi hoga' / 'radd' cancellations, deadline extended, venue change, rule changed, day shifted, cancellation inside the digest window",
+ "analysed_from": "2026-11-21T00:00",
+ "out_of_scope": [],
+ "distractors": {
+  "system": [
+   1
+  ],
+  "chitchat": [
+   2,
+   3,
+   7,
+   8,
+   15,
+   18,
+   22,
+   24,
+   26,
+   27,
+   28,
+   32,
+   51,
+   52,
+   57,
+   58,
+   61,
+   68,
+   69,
+   73,
+   75,
+   78,
+   81,
+   83,
+   91,
+   93,
+   95,
+   104,
+   110,
+   111,
+   112,
+   116,
+   117,
+   123,
+   124,
+   127,
+   128,
+   129,
+   135,
+   136,
+   142,
+   154,
+   158,
+   161,
+   169,
+   178,
+   179,
+   186,
+   190,
+   191,
+   193,
+   197,
+   198,
+   205,
+   211,
+   212,
+   214,
+   216,
+   218,
+   222,
+   226,
+   227,
+   228,
+   229,
+   232,
+   235,
+   236,
+   237,
+   239,
+   240,
+   242,
+   243,
+   245,
+   246,
+   248,
+   250,
+   254,
+   255,
+   257,
+   264,
+   269,
+   271,
+   276,
+   277,
+   282,
+   286,
+   287,
+   301,
+   302,
+   303,
+   309,
+   310,
+   311,
+   312,
+   317,
+   318,
+   319,
+   329,
+   336,
+   338,
+   341
+  ],
+  "complaint": [
+   4,
+   20,
+   21,
+   25,
+   48,
+   82,
+   89,
+   92,
+   126,
+   132,
+   140,
+   162,
+   168,
+   173,
+   174,
+   182,
+   188,
+   213,
+   238,
+   268,
+   288,
+   293,
+   305,
+   327
+  ],
+  "question": [
+   5,
+   13,
+   17,
+   50,
+   56,
+   59,
+   76,
+   101,
+   105,
+   106,
+   107,
+   119,
+   134,
+   152,
+   187,
+   189,
+   200,
+   210,
+   252,
+   262,
+   272,
+   313,
+   315,
+   335,
+   346
+  ],
+  "media": [
+   6,
+   9,
+   12,
+   29,
+   30,
+   37,
+   39,
+   41,
+   49,
+   53,
+   67,
+   72,
+   77,
+   80,
+   84,
+   86,
+   90,
+   98,
+   102,
+   108,
+   113,
+   114,
+   118,
+   120,
+   130,
+   143,
+   145,
+   148,
+   172,
+   175,
+   176,
+   177,
+   181,
+   194,
+   196,
+   199,
+   223,
+   224,
+   225,
+   231,
+   233,
+   244,
+   261,
+   267,
+   270,
+   275,
+   289,
+   299,
+   306,
+   307,
+   320,
+   321,
+   326,
+   344,
+   349
+  ],
+  "greeting": [
+   10,
+   11,
+   14,
+   19,
+   23,
+   31,
+   36,
+   40,
+   42,
+   44,
+   47,
+   54,
+   60,
+   62,
+   65,
+   85,
+   96,
+   97,
+   99,
+   109,
+   125,
+   131,
+   137,
+   146,
+   147,
+   151,
+   153,
+   155,
+   156,
+   159,
+   163,
+   165,
+   166,
+   183,
+   184,
+   192,
+   195,
+   201,
+   206,
+   207,
+   208,
+   215,
+   217,
+   251,
+   253,
+   256,
+   259,
+   260,
+   263,
+   266,
+   278,
+   280,
+   284,
+   295,
+   298,
+   300,
+   304,
+   323,
+   324,
+   325,
+   331,
+   332,
+   337,
+   350
+  ],
+  "forward": [
+   16,
+   34,
+   35,
+   38,
+   46,
+   66,
+   70,
+   121,
+   138,
+   149,
+   164,
+   203,
+   230,
+   247,
+   249,
+   290,
+   316,
+   340,
+   343,
+   348
+  ],
+  "ad": [
+   33,
+   64,
+   79,
+   88,
+   94,
+   100,
+   103,
+   122,
+   133,
+   139,
+   141,
+   180,
+   219,
+   220,
+   221,
+   273,
+   279,
+   308,
+   322,
+   328,
+   334
+  ],
+  "deleted": [
+   45,
+   55,
+   63,
+   71,
+   74,
+   115,
+   144,
+   157,
+   167,
+   170,
+   171,
+   202,
+   209,
+   265,
+   274,
+   281,
+   291,
+   292
+  ],
+  "rumour": [
+   297
+  ]
+ },
+ "planted_distractors": [
+  {
+   "id": 297,
+   "type": "rumour"
+  },
+  {
+   "id": 305,
+   "type": "complaint"
+  },
+  {
+   "id": 335,
+   "type": "question"
+  }
+ ],
+ "pii": [
+  "98990 11223",
+  "98111 22334"
+ ]
+}

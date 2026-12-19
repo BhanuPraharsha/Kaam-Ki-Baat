@@ -1,0 +1,724 @@
+{
+ "as_of": "2026-12-18T20:00",
+ "messages": 320,
+ "notices": [
+  {
+   "key": "ptm",
+   "category": "school",
+   "area": "",
+   "start": "2026-12-19T09:30",
+   "end": "2026-12-19T12:30",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    227,
+    293
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "update_time"
+   ],
+   "title_en": "PTM for Class 4-B",
+   "sources": [
+    {
+     "id": 227,
+     "kind": "announcement",
+     "time_phrase": "Saturday 19 Dec from 10 am to 1 pm",
+     "start": "2026-12-19T10:00",
+     "end": "2026-12-19T13:00",
+     "title_en": "PTM for Class 4-B",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 293,
+     "kind": "update",
+     "time_phrase": "Saturday 19 Dec 9:30 am and end at 12:30 pm",
+     "start": "2026-12-19T09:30",
+     "end": "2026-12-19T12:30",
+     "title_en": "PTM time revised",
+     "area": "",
+     "in_window": true
+    }
+   ],
+   "ambiguous": true,
+   "note": "category: a PTM could be school or event"
+  },
+  {
+   "key": "winter_vacation",
+   "category": "school",
+   "area": "",
+   "start": "2026-12-25T00:00",
+   "end": "2027-01-05T23:59",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    310
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "range",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "multi_day",
+    "year_boundary"
+   ],
+   "title_en": "Winter vacation",
+   "sources": [
+    {
+     "id": 310,
+     "kind": "announcement",
+     "time_phrase": "from 25 Dec to 5 Jan",
+     "start": "2026-12-25T00:00",
+     "end": "2027-01-05T23:59",
+     "title_en": "Winter vacation",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "annual_day",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-22T16:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    127,
+    317
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement",
+    "reminder"
+   ],
+   "situations": [
+    "other_event_cancelled_in_same_msg"
+   ],
+   "title_en": "Annual Day Utsav 2026",
+   "sources": [
+    {
+     "id": 127,
+     "kind": "announcement",
+     "time_phrase": "Tuesday 22 Dec at 4 pm",
+     "start": "2026-12-22T16:00",
+     "end": null,
+     "title_en": "Annual Day Utsav 2026",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 317,
+     "kind": "reminder",
+     "time_phrase": "22 Dec",
+     "start": "2026-12-22T00:00",
+     "end": null,
+     "title_en": "Annual Day as scheduled",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "rehearsal",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-21T09:00",
+   "end": "2026-12-21T12:00",
+   "status": "cancelled",
+   "in_digest": false,
+   "source_message_ids": [
+    228,
+    317
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement",
+    "cancellation"
+   ],
+   "situations": [
+    "cancel"
+   ],
+   "title_en": "Annual Day dress rehearsal",
+   "sources": [
+    {
+     "id": 228,
+     "kind": "announcement",
+     "time_phrase": "Monday 21 Dec, 9 am to 12 noon",
+     "start": "2026-12-21T09:00",
+     "end": "2026-12-21T12:00",
+     "title_en": "Annual Day dress rehearsal",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 317,
+     "kind": "cancellation",
+     "time_phrase": "Monday's",
+     "start": "2026-12-21T00:00",
+     "end": null,
+     "title_en": "Dress rehearsal cancelled",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "q4_fee",
+   "category": "payment",
+   "area": "",
+   "start": "2027-01-10T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    5
+   ],
+   "open_ended": false,
+   "deadline": true,
+   "lang": "en",
+   "form": "deadline",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "deadline",
+    "year_boundary"
+   ],
+   "title_en": "Q4 school fee due",
+   "sources": [
+    {
+     "id": 5,
+     "kind": "announcement",
+     "time_phrase": "due by 10 Jan 2027",
+     "start": "2027-01-10T00:00",
+     "end": null,
+     "title_en": "Q4 school fee due",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "fog_timing",
+   "category": "school",
+   "area": "",
+   "start": "2026-12-17T09:00",
+   "end": "2026-12-17T14:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    276
+   ],
+   "open_ended": true,
+   "deadline": false,
+   "lang": "en",
+   "form": "open",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "open_ended"
+   ],
+   "title_en": "Fog school timings",
+   "sources": [
+    {
+     "id": 276,
+     "kind": "announcement",
+     "time_phrase": "from Thursday 17 Dec: 9:00 am to 2:00 pm",
+     "start": "2026-12-17T09:00",
+     "end": "2026-12-17T14:00",
+     "title_en": "Fog school timings",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "grap_closed",
+   "category": "school",
+   "area": "",
+   "start": "2026-12-14T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    218
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "past"
+   ],
+   "title_en": "School closed for classes up to 5",
+   "sources": [
+    {
+     "id": 218,
+     "kind": "announcement",
+     "time_phrase": "tomorrow (14 Dec)",
+     "start": "2026-12-14T00:00",
+     "end": null,
+     "title_en": "School closed for classes up to 5",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "picnic",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-23T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    256
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "two_in_one_msg"
+   ],
+   "title_en": "Class picnic to Okhla Bird Sanctuary",
+   "sources": [
+    {
+     "id": 256,
+     "kind": "announcement",
+     "time_phrase": "Wednesday 23 Dec",
+     "start": "2026-12-23T00:00",
+     "end": null,
+     "title_en": "Class picnic to Okhla Bird Sanctuary",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "picnic_pay",
+   "category": "payment",
+   "area": "",
+   "start": "2026-12-20T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    256
+   ],
+   "open_ended": false,
+   "deadline": true,
+   "lang": "en",
+   "form": "deadline",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "deadline",
+    "pii",
+    "two_in_one_msg"
+   ],
+   "title_en": "Pay for class picnic",
+   "sources": [
+    {
+     "id": 256,
+     "kind": "announcement",
+     "time_phrase": "pay by Sunday 20 Dec",
+     "start": "2026-12-20T00:00",
+     "end": null,
+     "title_en": "Pay for class picnic",
+     "area": "",
+     "in_window": true
+    }
+   ],
+   "ambiguous": true,
+   "note": "one message, two notices (picnic + its payment); a system that reports one notice is defensible"
+  }
+ ],
+ "chat": "school_parents",
+ "group": "School parents group",
+ "language": "English (some Hinglish)",
+ "format": "android24",
+ "situations": "update that changes time, cancellation that must not cancel another event, two notices in one message (event + payment), fake 'holiday' forward, open-ended fog timings, deadline in next year",
+ "analysed_from": "2026-11-18T00:00",
+ "out_of_scope": [],
+ "distractors": {
+  "system": [
+   1
+  ],
+  "media": [
+   2,
+   17,
+   20,
+   22,
+   24,
+   29,
+   43,
+   45,
+   46,
+   75,
+   76,
+   78,
+   79,
+   95,
+   117,
+   120,
+   136,
+   138,
+   148,
+   161,
+   177,
+   179,
+   181,
+   183,
+   200,
+   205,
+   215,
+   231,
+   239,
+   241,
+   243,
+   245,
+   253,
+   254,
+   260,
+   261,
+   263,
+   269,
+   271,
+   286,
+   291,
+   292,
+   313,
+   316
+  ],
+  "chitchat": [
+   3,
+   6,
+   7,
+   9,
+   10,
+   13,
+   21,
+   23,
+   27,
+   31,
+   32,
+   35,
+   36,
+   38,
+   40,
+   42,
+   44,
+   47,
+   50,
+   51,
+   55,
+   56,
+   57,
+   58,
+   62,
+   64,
+   66,
+   67,
+   68,
+   77,
+   80,
+   87,
+   88,
+   89,
+   90,
+   93,
+   94,
+   97,
+   101,
+   103,
+   108,
+   110,
+   111,
+   115,
+   116,
+   118,
+   119,
+   126,
+   128,
+   130,
+   132,
+   135,
+   140,
+   142,
+   143,
+   146,
+   150,
+   152,
+   155,
+   158,
+   159,
+   163,
+   164,
+   166,
+   167,
+   168,
+   186,
+   187,
+   193,
+   196,
+   197,
+   201,
+   202,
+   204,
+   206,
+   213,
+   220,
+   222,
+   224,
+   225,
+   230,
+   232,
+   235,
+   236,
+   237,
+   242,
+   244,
+   248,
+   251,
+   255,
+   257,
+   259,
+   265,
+   270,
+   272,
+   275,
+   280,
+   281,
+   282,
+   287,
+   288,
+   294,
+   301,
+   302,
+   304,
+   306,
+   308,
+   311,
+   312,
+   319
+  ],
+  "ad": [
+   4,
+   16,
+   48,
+   65,
+   72,
+   124,
+   129,
+   141,
+   154,
+   210,
+   233
+  ],
+  "forward": [
+   8,
+   63,
+   99,
+   113,
+   139,
+   173,
+   190,
+   208,
+   209,
+   309
+  ],
+  "question": [
+   11,
+   14,
+   26,
+   28,
+   30,
+   39,
+   49,
+   60,
+   91,
+   92,
+   104,
+   123,
+   133,
+   145,
+   160,
+   162,
+   169,
+   170,
+   174,
+   178,
+   195,
+   216,
+   217,
+   221,
+   223,
+   240,
+   247,
+   250,
+   264,
+   268,
+   274,
+   278,
+   284,
+   289,
+   298,
+   305
+  ],
+  "greeting": [
+   12,
+   18,
+   25,
+   34,
+   37,
+   53,
+   61,
+   69,
+   71,
+   73,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   96,
+   98,
+   100,
+   105,
+   106,
+   107,
+   112,
+   131,
+   137,
+   144,
+   147,
+   149,
+   151,
+   156,
+   165,
+   171,
+   172,
+   175,
+   176,
+   182,
+   184,
+   185,
+   189,
+   192,
+   194,
+   198,
+   199,
+   203,
+   212,
+   214,
+   219,
+   226,
+   229,
+   234,
+   249,
+   262,
+   266,
+   277,
+   279,
+   290,
+   295,
+   296,
+   299,
+   303,
+   315,
+   318,
+   320
+  ],
+  "complaint": [
+   15,
+   19,
+   33,
+   41,
+   52,
+   70,
+   74,
+   121,
+   125,
+   153,
+   157,
+   188,
+   191,
+   238,
+   258,
+   273
+  ],
+  "deleted": [
+   54,
+   59,
+   102,
+   109,
+   114,
+   122,
+   134,
+   180,
+   207,
+   211,
+   246,
+   252,
+   267,
+   283,
+   285,
+   300,
+   307,
+   314
+  ],
+  "rumour": [
+   297
+  ]
+ },
+ "planted_distractors": [
+  {
+   "id": 141,
+   "type": "ad"
+  },
+  {
+   "id": 278,
+   "type": "question"
+  },
+  {
+   "id": 297,
+   "type": "rumour"
+  }
+ ],
+ "pii": [
+  "98765 11122",
+  "shruti.aarav@okicici",
+  "98765 01239",
+  "99887 66554"
+ ]
+}

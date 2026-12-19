@@ -1,0 +1,823 @@
+{
+ "as_of": "2026-12-20T20:00",
+ "messages": 300,
+ "notices": [
+  {
+   "key": "water_b_hi",
+   "category": "water",
+   "area": "B",
+   "start": "2026-12-19T09:00",
+   "end": "2026-12-19T12:00",
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    249,
+    264
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "relative",
+   "kinds": [
+    "announcement",
+    "reminder"
+   ],
+   "situations": [
+    "area",
+    "repost",
+    "past",
+    "cross_day_relative"
+   ],
+   "title_en": "Block B water supply off",
+   "sources": [
+    {
+     "id": 249,
+     "kind": "announcement",
+     "time_phrase": "कल (शनिवार 19 दिसंबर) सुबह 9 बजे से दोपहर 12 बजे तक",
+     "start": "2026-12-19T09:00",
+     "end": "2026-12-19T12:00",
+     "title_en": "Block B water supply off",
+     "area": "B",
+     "in_window": true
+    },
+    {
+     "id": 264,
+     "kind": "reminder",
+     "time_phrase": "आज सुबह 9 से 12",
+     "start": "2026-12-19T09:00",
+     "end": "2026-12-19T12:00",
+     "title_en": "Block B water supply off",
+     "area": "B",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "meeting_hi",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-20T17:00",
+   "end": null,
+   "status": "cancelled",
+   "in_digest": false,
+   "source_message_ids": [
+    151,
+    280
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "cancellation"
+   ],
+   "situations": [
+    "cancel",
+    "past"
+   ],
+   "title_en": "Committee meeting",
+   "sources": [
+    {
+     "id": 151,
+     "kind": "announcement",
+     "time_phrase": "रविवार 20 दिसंबर को शाम 5 बजे",
+     "start": "2026-12-20T17:00",
+     "end": null,
+     "title_en": "Committee meeting",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 280,
+     "kind": "cancellation",
+     "time_phrase": "कल",
+     "start": "2026-12-20T00:00",
+     "end": null,
+     "title_en": "Committee meeting cancelled",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "bhajan_hi",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-26T19:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    124,
+    239
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "absolute",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "update_time"
+   ],
+   "title_en": "Bhajan sandhya",
+   "sources": [
+    {
+     "id": 124,
+     "kind": "announcement",
+     "time_phrase": "शुक्रवार 25 दिसंबर को शाम 7 बजे",
+     "start": "2026-12-25T19:00",
+     "end": null,
+     "title_en": "Bhajan sandhya",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 239,
+     "kind": "update",
+     "time_phrase": "26 दिसंबर (शनिवार) को शाम 7 बजे",
+     "start": "2026-12-26T19:00",
+     "end": null,
+     "title_en": "Bhajan sandhya moved to 26 Dec",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "power_range_hi",
+   "category": "power",
+   "area": "",
+   "start": "2026-12-21T00:00",
+   "end": "2026-12-23T23:59",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    266
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "range",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "multi_day"
+   ],
+   "title_en": "Daily power cuts",
+   "sources": [
+    {
+     "id": 266,
+     "kind": "announcement",
+     "time_phrase": "21 से 23 दिसंबर तक",
+     "start": "2026-12-21T00:00",
+     "end": "2026-12-23T23:59",
+     "title_en": "Daily power cuts",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "dues_hi2",
+   "category": "payment",
+   "area": "",
+   "start": "2026-12-25T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    162
+   ],
+   "open_ended": false,
+   "deadline": true,
+   "lang": "hi",
+   "form": "deadline",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "deadline"
+   ],
+   "title_en": "December maintenance due",
+   "sources": [
+    {
+     "id": 162,
+     "kind": "announcement",
+     "time_phrase": "दिनांक 25 दिसंबर तक",
+     "start": "2026-12-25T00:00",
+     "end": null,
+     "title_en": "December maintenance due",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "lift_c_hi",
+   "category": "lift",
+   "area": "C",
+   "start": "2026-12-22T14:00",
+   "end": "2026-12-22T17:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    219,
+    292
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "update"
+   ],
+   "situations": [
+    "area",
+    "update_time"
+   ],
+   "title_en": "Block C lift servicing",
+   "sources": [
+    {
+     "id": 219,
+     "kind": "announcement",
+     "time_phrase": "मंगलवार 22 दिसंबर को सुबह 10 से 1 बजे तक",
+     "start": "2026-12-22T10:00",
+     "end": "2026-12-22T13:00",
+     "title_en": "Block C lift servicing",
+     "area": "C",
+     "in_window": true
+    },
+    {
+     "id": 292,
+     "kind": "update",
+     "time_phrase": "मंगलवार को दोपहर 2 से शाम 5 बजे तक",
+     "start": "2026-12-22T14:00",
+     "end": "2026-12-22T17:00",
+     "title_en": "Block C lift servicing time changed",
+     "area": "C",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "school_cold_hi",
+   "category": "school",
+   "area": "",
+   "start": "2026-12-22T00:00",
+   "end": "2026-12-27T23:59",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    290
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "range",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "multi_day"
+   ],
+   "title_en": "Schools closed for cold wave",
+   "sources": [
+    {
+     "id": 290,
+     "kind": "announcement",
+     "time_phrase": "22 से 27 दिसंबर तक",
+     "start": "2026-12-22T00:00",
+     "end": "2026-12-27T23:59",
+     "title_en": "Schools closed for cold wave",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "havan_hi",
+   "category": "event",
+   "area": "",
+   "start": "2027-01-01T08:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    198
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "year_boundary"
+   ],
+   "title_en": "New Year havan",
+   "sources": [
+    {
+     "id": 198,
+     "kind": "announcement",
+     "time_phrase": "1 जनवरी को प्रातः 8 बजे",
+     "start": "2027-01-01T08:00",
+     "end": null,
+     "title_en": "New Year havan",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "meter_fraud_hi",
+   "category": "security",
+   "area": "",
+   "start": null,
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    278
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "none",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "undated"
+   ],
+   "title_en": "Fake meter checkers",
+   "sources": [
+    {
+     "id": 278,
+     "kind": "announcement",
+     "time_phrase": "",
+     "start": null,
+     "end": null,
+     "title_en": "Fake meter checkers",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "tanker_hi",
+   "category": "water",
+   "area": "A, D",
+   "start": "2026-12-20T07:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    282
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "area",
+    "past"
+   ],
+   "title_en": "Water tanker for Blocks A and D",
+   "sources": [
+    {
+     "id": 282,
+     "kind": "announcement",
+     "time_phrase": "कल रविवार सुबह 7 बजे",
+     "start": "2026-12-20T07:00",
+     "end": null,
+     "title_en": "Water tanker for Blocks A and D",
+     "area": "A, D",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "gas_d_hi",
+   "category": "gas",
+   "area": "D",
+   "start": "2026-12-21T11:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    236
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "weekday",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "area"
+   ],
+   "title_en": "Gas pipeline check in Block D",
+   "sources": [
+    {
+     "id": 236,
+     "kind": "announcement",
+     "time_phrase": "सोमवार 21 दिसंबर को सुबह 11 बजे से",
+     "start": "2026-12-21T11:00",
+     "end": null,
+     "title_en": "Gas pipeline check in Block D",
+     "area": "D",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "carrom_hi",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-20T10:00",
+   "end": null,
+   "status": "cancelled",
+   "in_digest": false,
+   "source_message_ids": [
+    139,
+    252
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "hi",
+   "form": "weekday",
+   "kinds": [
+    "announcement",
+    "cancellation"
+   ],
+   "situations": [
+    "cancel",
+    "past",
+    "hindi_cancel_without_radd"
+   ],
+   "title_en": "Carrom tournament",
+   "sources": [
+    {
+     "id": 139,
+     "kind": "announcement",
+     "time_phrase": "रविवार 20 दिसंबर सुबह 10 बजे",
+     "start": "2026-12-20T10:00",
+     "end": null,
+     "title_en": "Carrom tournament",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 252,
+     "kind": "cancellation",
+     "time_phrase": "इस रविवार",
+     "start": "2026-12-20T00:00",
+     "end": null,
+     "title_en": "Carrom tournament cancelled",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  }
+ ],
+ "chat": "jaipur_hindi_society",
+ "group": "Hindi-speaking society (Devanagari notices)",
+ "language": "Hindi (Devanagari)",
+ "format": "android24",
+ "situations": "Devanagari announcements, reposts, updates (date and time), cancellations with रद्द and with 'नहीं होगा', multi-day ranges, deadline, undated security warning",
+ "analysed_from": "2026-11-20T00:00",
+ "out_of_scope": [],
+ "distractors": {
+  "system": [
+   1
+  ],
+  "chitchat": [
+   2,
+   9,
+   10,
+   17,
+   18,
+   20,
+   21,
+   24,
+   26,
+   41,
+   42,
+   45,
+   46,
+   52,
+   56,
+   58,
+   66,
+   68,
+   78,
+   79,
+   81,
+   82,
+   83,
+   92,
+   93,
+   100,
+   102,
+   104,
+   105,
+   111,
+   128,
+   129,
+   130,
+   134,
+   140,
+   147,
+   149,
+   160,
+   164,
+   171,
+   183,
+   184,
+   187,
+   194,
+   199,
+   204,
+   208,
+   215,
+   224,
+   226,
+   230,
+   231,
+   233,
+   242,
+   243,
+   244,
+   245,
+   251,
+   267,
+   274,
+   275,
+   289,
+   291
+  ],
+  "media": [
+   3,
+   4,
+   5,
+   7,
+   11,
+   16,
+   19,
+   25,
+   27,
+   55,
+   63,
+   64,
+   65,
+   67,
+   69,
+   80,
+   84,
+   94,
+   98,
+   99,
+   101,
+   103,
+   113,
+   114,
+   117,
+   120,
+   123,
+   135,
+   141,
+   143,
+   144,
+   161,
+   169,
+   174,
+   175,
+   178,
+   182,
+   185,
+   193,
+   196,
+   202,
+   206,
+   212,
+   222,
+   232,
+   235,
+   237,
+   238,
+   261,
+   273,
+   276,
+   277,
+   284,
+   285,
+   298
+  ],
+  "complaint": [
+   6,
+   22,
+   33,
+   40,
+   43,
+   77,
+   148,
+   168,
+   179,
+   186,
+   210,
+   228,
+   229,
+   257,
+   258,
+   286
+  ],
+  "greeting": [
+   8,
+   12,
+   13,
+   15,
+   28,
+   29,
+   30,
+   31,
+   34,
+   36,
+   37,
+   44,
+   49,
+   50,
+   53,
+   59,
+   60,
+   61,
+   70,
+   71,
+   72,
+   85,
+   88,
+   97,
+   108,
+   109,
+   110,
+   112,
+   115,
+   125,
+   126,
+   127,
+   133,
+   136,
+   145,
+   150,
+   152,
+   159,
+   163,
+   165,
+   166,
+   170,
+   173,
+   176,
+   180,
+   181,
+   189,
+   195,
+   197,
+   200,
+   201,
+   205,
+   209,
+   214,
+   217,
+   220,
+   221,
+   223,
+   225,
+   227,
+   234,
+   246,
+   247,
+   248,
+   250,
+   253,
+   254,
+   262,
+   263,
+   265,
+   268,
+   270,
+   272,
+   279,
+   281,
+   283,
+   287,
+   294,
+   295,
+   296,
+   297,
+   300
+  ],
+  "forward": [
+   14,
+   23,
+   32,
+   35,
+   47,
+   48,
+   54,
+   62,
+   74,
+   75,
+   87,
+   89,
+   95,
+   96,
+   107,
+   116,
+   118,
+   121,
+   137,
+   138,
+   167,
+   188,
+   190,
+   191,
+   207,
+   213,
+   256,
+   269,
+   271
+  ],
+  "deleted": [
+   38,
+   51,
+   76,
+   91,
+   142,
+   146,
+   154,
+   155,
+   157,
+   211,
+   288
+  ],
+  "question": [
+   39,
+   57,
+   73,
+   86,
+   119,
+   132,
+   156,
+   172,
+   218,
+   240,
+   255,
+   259,
+   299
+  ],
+  "ad": [
+   90,
+   106,
+   122,
+   131,
+   153,
+   158,
+   177,
+   192,
+   203,
+   216,
+   241,
+   260
+  ],
+  "rumour": [
+   293
+  ]
+ },
+ "planted_distractors": [
+  {
+   "id": 210,
+   "type": "complaint"
+  },
+  {
+   "id": 255,
+   "type": "question"
+  },
+  {
+   "id": 293,
+   "type": "rumour"
+  }
+ ],
+ "pii": [
+  "94140 12345"
+ ]
+}

@@ -41,6 +41,11 @@ export interface Stats {
   notices: number;
   in_digest: number;
   llm_seconds?: number;
+  llm_chunks?: number;
+  llm_failed_chunks?: number; // model parts that failed or ran out of time: the list may be incomplete
+  skipped_old?: number; // messages older than the analysis window (missing on older jobs)
+  skipped_cap?: number;
+  analysed_from?: string | null; // set when older messages were skipped
   total_seconds?: number;
 }
 
@@ -59,6 +64,7 @@ export interface Job {
   created_at?: string;
   progress?: Progress;
   error?: string;
+  error_code?: string; // lets the page show the error in Hindi (see i18n errors)
   stats?: Stats;
   as_of?: string;
   digest_en?: string;
@@ -72,16 +78,34 @@ export interface Job {
 
 export const MAX_BYTES = 5 * 1024 * 1024;
 
+/** An HTTP error from our API. `status` 0 means the request never got an answer (offline, DNS, CORS). */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function json<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((body as { error?: string }).error || `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError((body as { error?: string }).error || `Request failed (${res.status})`, res.status);
   return body as T;
+}
+
+async function send(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (e) {
+    throw new ApiError((e as Error).message, 0);
+  }
 }
 
 /** Creates a job and uploads the file straight to S3. Returns the job id. */
 export async function uploadExport(file: File): Promise<string> {
   const { jobId, upload } = await json<{ jobId: string; upload: { url: string; fields: Record<string, string> } }>(
-    await fetch(`${API_URL}/uploads`, {
+    await send(`${API_URL}/uploads`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ filename: file.name }),
@@ -90,8 +114,8 @@ export async function uploadExport(file: File): Promise<string> {
   const form = new FormData();
   for (const [k, v] of Object.entries(upload.fields)) form.append(k, v);
   form.append("file", file); // must be the last field for S3
-  const res = await fetch(upload.url, { method: "POST", body: form });
-  if (!res.ok) throw new Error(`Upload failed (${res.status})`);
+  const res = await send(upload.url, { method: "POST", body: form });
+  if (!res.ok) throw new ApiError(`Upload failed (${res.status})`, res.status);
   return jobId;
 }
 
@@ -102,5 +126,5 @@ export function calendarUrl(jobId: string, lang: Lang, n?: number): string {
 }
 
 export async function getJob(jobId: string): Promise<Job> {
-  return json<Job>(await fetch(`${API_URL}/jobs/${encodeURIComponent(jobId)}`));
+  return json<Job>(await send(`${API_URL}/jobs/${encodeURIComponent(jobId)}`));
 }

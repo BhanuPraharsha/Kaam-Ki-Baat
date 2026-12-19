@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getJob, uploadExport, type Job, type Lang } from "./api";
-import { t } from "./i18n";
+import { ApiError, getJob, uploadExport, type Job, type Lang } from "./api";
+import { errorText, t } from "./i18n";
 import Upload from "./components/Upload";
 import Working from "./components/Working";
 import Results from "./components/Results";
 
+// Errors are kept as codes and turned into text when shown, so switching language translates them too.
 type View =
   | { kind: "idle"; error?: string }
   | { kind: "working"; job: Job | null }
   | { kind: "done"; job: Job }
-  | { kind: "failed"; error: string };
+  | { kind: "failed"; code: string; error?: string };
 
 const POLL_MS = 2000;
-const POLL_LIMIT_MS = 11 * 60 * 1000;
+// The server reports a job as failed once it has been silent for 12 minutes; this is only a last resort.
+const POLL_LIMIT_MS = 15 * 60 * 1000;
+// Consecutive network failures tolerated while polling (a phone switching networks, a dropped request).
+const POLL_RETRIES = 8;
 
 function initialLang(): Lang {
   try {
@@ -49,22 +53,29 @@ export default function App() {
   const poll = useCallback(async (jobId: string) => {
     const id = ++pollId.current;
     const started = Date.now();
+    let misses = 0;
     setJobInUrl(jobId);
     while (id === pollId.current) {
       try {
         const job = await getJob(jobId);
         if (id !== pollId.current) return;
+        misses = 0;
         if (job.status === "DONE") return setView({ kind: "done", job });
-        if (job.status === "FAILED") return setView({ kind: "failed", error: job.error || "" });
+        if (job.status === "FAILED") return setView({ kind: "failed", code: job.error_code || "", error: job.error });
         setView({ kind: "working", job });
       } catch (e) {
         if (id !== pollId.current) return;
-        // A job link older than 7 days, or a typo: go back to the upload page.
-        setJobInUrl(null);
-        return setView({ kind: "idle", error: (e as Error).message });
+        const status = e instanceof ApiError ? e.status : 0;
+        if (status >= 400 && status < 500) {
+          // A job link older than 7 days, or a typo: go back to the upload page.
+          setJobInUrl(null);
+          return setView({ kind: "idle", error: "job_gone" });
+        }
+        // Offline or a server hiccup: keep the job and try again (the link in the address bar still works).
+        if (++misses > POLL_RETRIES) return setView({ kind: "failed", code: "network" });
       }
-      if (Date.now() - started > POLL_LIMIT_MS) return setView({ kind: "failed", error: "" });
-      await new Promise((r) => setTimeout(r, POLL_MS));
+      if (Date.now() - started > POLL_LIMIT_MS) return setView({ kind: "failed", code: "timeout" });
+      await new Promise((r) => setTimeout(r, misses ? POLL_MS * 2 : POLL_MS));
     }
   }, []);
 
@@ -84,8 +95,8 @@ export default function App() {
     setView({ kind: "working", job: null });
     try {
       poll(await uploadExport(file));
-    } catch (e) {
-      setView({ kind: "idle", error: (e as Error).message });
+    } catch {
+      setView({ kind: "idle", error: "upload_failed" });
     }
   };
 
@@ -116,12 +127,14 @@ export default function App() {
       </header>
 
       <main>
-        {view.kind === "idle" && <Upload lang={lang} onFile={start} error={view.error} />}
+        {view.kind === "idle" && (
+          <Upload lang={lang} onFile={start} error={view.error && errorText(lang, view.error)} />
+        )}
         {view.kind === "working" && <Working lang={lang} job={view.job} />}
         {view.kind === "failed" && (
           <section className="card failed" role="alert">
             <h2>{s.failed}</h2>
-            {view.error && <p>{view.error}</p>}
+            <p>{errorText(lang, view.code, view.error)}</p>
             <button className="btn primary" onClick={reset}>
               {s.tryAgain}
             </button>
@@ -132,7 +145,7 @@ export default function App() {
 
       <footer className="foot">
         <span>{s.builtWith}:</span>
-        {["Amazon Bedrock", "AWS Lambda", "Amazon S3", "Amazon DynamoDB", "API Gateway", "AWS Amplify"].map((x) => (
+        {["Amazon Bedrock", "Amazon Polly", "AWS Lambda", "Amazon S3", "Amazon DynamoDB", "API Gateway", "AWS Amplify"].map((x) => (
           <span key={x} className="aws-chip">
             {x}
           </span>

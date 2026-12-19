@@ -150,6 +150,8 @@ button { font: inherit; color: inherit; }
 .f-step.f3 { background: var(--accent); border-color: var(--accent); }
 .f-step.f3 strong, .f-step.f3 span { color: var(--accent-ink); }
 .noise { font-size: 15px; text-align: center; margin: 10px 0 20px; }
+.note { font-size: 15px; margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: var(--info-bg); color: var(--info); }
+.note.warn { background: var(--warn-bg); color: var(--warn); }
 
 .digest { border-top: 6px solid var(--accent); margin-bottom: 30px; }
 .digest-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }

@@ -26,8 +26,11 @@ export default function Upload({ lang, onFile, error }: Props) {
   const sample = async () => {
     setLoadingSample(true);
     try {
-      const blob = await (await fetch("/samples/society_dec.txt")).blob();
-      onFile(new File([blob], "society_dec.txt", { type: "text/plain" }));
+      const res = await fetch("/samples/society_dec.txt");
+      if (!res.ok) throw new Error(String(res.status));
+      onFile(new File([await res.blob()], "society_dec.txt", { type: "text/plain" }));
+    } catch {
+      setProblem(s.errors.upload_failed);
     } finally {
       setLoadingSample(false);
     }

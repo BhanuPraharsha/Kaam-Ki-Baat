@@ -6,6 +6,7 @@ The browser posts the file straight to S3; the S3 event starts process_export.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -40,11 +41,16 @@ def _safe_name(filename: str) -> str | None:
 
 
 def handler(event, context):
+    raw = event.get("body") or "{}"
     try:
-        body = json.loads(event.get("body") or "{}")
-    except json.JSONDecodeError:
+        if event.get("isBase64Encoded"):
+            raw = base64.b64decode(raw).decode()
+        body = json.loads(raw)
+    except (ValueError, UnicodeDecodeError):  # JSONDecodeError and binascii.Error are ValueErrors
         return response(400, {"error": "body must be JSON"})
-    name = _safe_name(str(body.get("filename", "")))
+    if not isinstance(body, dict):
+        return response(400, {"error": 'body must be a JSON object: {"filename": "chat.txt"}'})
+    name = _safe_name(str(body.get("filename") or ""))
     if not name:
         return response(400, {"error": "upload a WhatsApp export: a .txt or .zip file"})
 

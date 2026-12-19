@@ -62,6 +62,22 @@ const en = {
   untilTime: "until",
   today: "Today",
   tomorrow: "Tomorrow",
+  analysedFrom: (date: string, skipped: number) =>
+    `Only messages from ${date} onwards were read; ${skipped} older ones were skipped (they can't change the next few days).`,
+  partial: "Part of this chat could not be read by the AI, so this list may be missing a notice.",
+  errors: {
+    not_whatsapp: "This doesn't look like a WhatsApp chat export. Upload the .txt or .zip that WhatsApp's “Export chat” creates.",
+    bad_zip: "This .zip file could not be opened. Export the chat again from WhatsApp.",
+    no_chat_in_zip: "This .zip has no chat .txt file inside. Use WhatsApp's “Export chat” option.",
+    too_large: "This chat is too large. Export the chat “Without media”, or a shorter period.",
+    ai_unavailable: "The AI service did not answer. Please try again in a few minutes.",
+    timeout: "This chat took too long to read. Try exporting a shorter period of the chat.",
+    upload_missing: "The file never reached us. Please upload it again.",
+    internal: "Something went wrong while reading this chat. Please try again.",
+    network: "We lost the connection. Check your internet, then reload this page: your chat keeps processing.",
+    upload_failed: "The upload didn't go through. Check your internet and try again.",
+    job_gone: "That result link has expired (results are kept for 7 days) or is wrong. Upload the chat again.",
+  } as Record<string, string>,
   categories: {
     water: "Water",
     power: "Power",
@@ -148,6 +164,22 @@ const hi: typeof en = {
   untilTime: "तक",
   today: "आज",
   tomorrow: "कल",
+  analysedFrom: (date, skipped) =>
+    `सिर्फ़ ${date} से आगे के मैसेज पढ़े गए; ${skipped} पुराने मैसेज छोड़ दिए गए (वे आने वाले दिनों पर असर नहीं डालते)।`,
+  partial: "इस चैट का कुछ हिस्सा AI नहीं पढ़ सका, इसलिए हो सकता है कोई सूचना छूट गई हो।",
+  errors: {
+    not_whatsapp: "यह WhatsApp चैट एक्सपोर्ट नहीं लगता। WhatsApp के “Export chat” से बनी .txt या .zip फ़ाइल अपलोड करें।",
+    bad_zip: "यह .zip फ़ाइल खुल नहीं सकी। WhatsApp से चैट फिर से एक्सपोर्ट करें।",
+    no_chat_in_zip: "इस .zip में चैट की .txt फ़ाइल नहीं है। WhatsApp का “Export chat” इस्तेमाल करें।",
+    too_large: "यह चैट बहुत बड़ी है। चैट “Without media” या कम समय की एक्सपोर्ट करें।",
+    ai_unavailable: "AI सेवा ने जवाब नहीं दिया। कुछ मिनट बाद फिर कोशिश करें।",
+    timeout: "इस चैट को पढ़ने में बहुत समय लगा। कम समय की चैट एक्सपोर्ट करके आज़माएँ।",
+    upload_missing: "फ़ाइल हम तक नहीं पहुँची। कृपया फिर से अपलोड करें।",
+    internal: "चैट पढ़ते समय कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।",
+    network: "इंटरनेट कनेक्शन टूट गया। इंटरनेट जाँचें और यह पेज फिर से खोलें: आपकी चैट प्रोसेस होती रहेगी।",
+    upload_failed: "अपलोड नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
+    job_gone: "यह लिंक पुराना हो गया है (नतीजे 7 दिन रखे जाते हैं) या ग़लत है। चैट फिर से अपलोड करें।",
+  },
   categories: {
     water: "पानी",
     power: "बिजली",
@@ -175,3 +207,9 @@ const hi: typeof en = {
 export const STRINGS = { en, hi };
 export type Strings = typeof en;
 export const t = (lang: Lang): Strings => STRINGS[lang];
+
+/** User-facing text for an error code; an unknown code falls back to the server's own (English) message. */
+export function errorText(lang: Lang, code: string, fallback?: string): string {
+  const errors = STRINGS[lang].errors;
+  return errors[code] ?? fallback ?? errors.internal;
+}

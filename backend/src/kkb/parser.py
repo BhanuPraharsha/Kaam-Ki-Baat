@@ -8,6 +8,7 @@ import zipfile
 from datetime import datetime
 
 from . import IST
+from .errors import JobError
 from .models import Message
 
 # Invisible marks WhatsApp sprinkles into exports.
@@ -38,18 +39,45 @@ def _strip(s: str) -> str:
     return s.translate({ord(c): None for c in _INVISIBLE})
 
 
+# A 5 MB zip can expand to gigabytes. 25 MB of text is ~200k messages and parses in well under 1 GB of memory.
+MAX_UNZIPPED_BYTES = 25 * 1024 * 1024
+
+
+def _text_encoding(data: bytes) -> str:
+    """utf-8 unless the bytes are UTF-16 (a chat re-saved in Windows Notepad), with or without a BOM."""
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return "utf-16"
+    head = data[:2000]
+    if len(head) >= 4:
+        # ASCII-heavy UTF-16 has a zero in every other byte; UTF-8 text never contains zero bytes.
+        if head[1::2].count(0) > len(head) // 4:
+            return "utf-16-le"
+        if head[0::2].count(0) > len(head) // 4:
+            return "utf-16-be"
+    return "utf-8-sig"
+
+
 def _decode(data: bytes | str, filename: str | None) -> str:
     if isinstance(data, str):
         return data
     if (filename or "").lower().endswith(".zip") or data[:2] == b"PK":
-        with zipfile.ZipFile(io.BytesIO(data)) as zf:
-            txts = [n for n in zf.namelist() if n.lower().endswith(".txt")]
+        try:
+            zf = zipfile.ZipFile(io.BytesIO(data))
+        except zipfile.BadZipFile:
+            raise JobError("bad_zip", "This .zip file could not be opened. Export the chat again from WhatsApp.") from None
+        with zf:
+            txts = [n for n in zf.namelist() if n.lower().endswith(".txt") and not n.startswith("__MACOSX/")]
             if not txts:
-                raise ValueError("zip export has no .txt chat file")
+                raise JobError("no_chat_in_zip", "This .zip has no chat .txt file inside. Use WhatsApp's Export chat option.")
             # The chat file is the largest .txt in the archive.
-            name = max(txts, key=lambda n: zf.getinfo(n).file_size)
-            data = zf.read(name)
-    return data.decode("utf-8-sig", errors="replace")
+            info = max((zf.getinfo(n) for n in txts), key=lambda i: i.file_size)
+            if info.file_size > MAX_UNZIPPED_BYTES:
+                raise JobError("too_large", "The chat inside this .zip is too large. Export a shorter period of the chat.")
+            try:
+                data = zf.read(info)
+            except (zipfile.BadZipFile, RuntimeError, NotImplementedError):  # corrupt, encrypted, odd compression
+                raise JobError("bad_zip", "This .zip file could not be opened. Export the chat again from WhatsApp.") from None
+    return data.decode(_text_encoding(data), errors="replace")
 
 
 def _header(line: str):

@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .hindi import romanise
 from .models import Message
 
 # Words and patterns that suggest something a resident may need to act on.
@@ -60,6 +61,7 @@ class FilterResult:
 
 
 def has_signal(text: str) -> bool:
+    text = romanise(text)  # Devanagari notices use the same signal words ("कल पानी बंद" -> "kal paani band")
     return bool(_SIGNAL.search(text) or _TIME.search(text))
 
 
@@ -79,9 +81,10 @@ def classify(msg: Message) -> str | None:
         return "link_only"
     if has_signal(text):
         # A greeting with a notice inside ("GM all, kal paani band") is kept.
-        if _GREETING.search(text) and len(words) <= 6 and not _TIME.search(text):
+        roman = romanise(text)
+        if _GREETING.search(roman) and len(words) <= 6 and not _TIME.search(roman):
             # Short greetings that only mention "today/aaj" are still noise.
-            if not re.search(r"\b(band|cut|closed|meeting|pay|cancel|maintenance|school)\b", text, re.I):
+            if not re.search(r"\b(band|cut|closed|meeting|pay|cancel|maintenance|school)\b", roman, re.I):
                 return "greeting"
         return None
     if _GREETING.search(text):

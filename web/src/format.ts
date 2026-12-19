@@ -31,7 +31,7 @@ function isMidnight(iso: string): boolean {
   return clock(iso, "en").startsWith("12 am");
 }
 
-function shortDate(iso: string, lang: Lang): string {
+export function shortDate(iso: string, lang: Lang): string {
   return new Date(iso).toLocaleDateString(locale(lang), { timeZone: TZ, day: "numeric", month: "short" });
 }
 

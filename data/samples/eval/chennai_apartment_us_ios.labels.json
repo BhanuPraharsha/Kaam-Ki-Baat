@@ -1,0 +1,661 @@
+{
+ "as_of": "2026-12-21T08:30",
+ "messages": 260,
+ "notices": [
+  {
+   "key": "tangedco",
+   "category": "power",
+   "area": "",
+   "start": "2026-12-22T09:00",
+   "end": "2026-12-22T14:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    207
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [],
+   "title_en": "TANGEDCO maintenance shutdown",
+   "sources": [
+    {
+     "id": 207,
+     "kind": "announcement",
+     "time_phrase": "Tuesday 22 Dec from 9 am to 2 pm",
+     "start": "2026-12-22T09:00",
+     "end": "2026-12-22T14:00",
+     "title_en": "TANGEDCO maintenance shutdown",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "rain_alert",
+   "category": "other",
+   "area": "",
+   "start": "2026-12-16T20:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    181
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "past"
+   ],
+   "title_en": "Move two-wheelers out of basement",
+   "sources": [
+    {
+     "id": 181,
+     "kind": "announcement",
+     "time_phrase": "by 8 pm today",
+     "start": "2026-12-16T20:00",
+     "end": null,
+     "title_en": "Move two-wheelers out of basement",
+     "area": "",
+     "in_window": true
+    }
+   ],
+   "ambiguous": true,
+   "note": "category: a rain alert with an action could be other or security"
+  },
+  {
+   "key": "metro_water",
+   "category": "water",
+   "area": "",
+   "start": "2026-12-23T00:00",
+   "end": "2026-12-24T23:59",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    194
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "range",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "multi_day",
+    "two_days_with_and"
+   ],
+   "title_en": "Metro water supply suspended",
+   "sources": [
+    {
+     "id": 194,
+     "kind": "announcement",
+     "time_phrase": "23 and 24 Dec",
+     "start": "2026-12-23T00:00",
+     "end": "2026-12-24T23:59",
+     "title_en": "Metro water supply suspended",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "kolam",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-27T06:30",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    175
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "pii"
+   ],
+   "title_en": "Margazhi kolam competition",
+   "sources": [
+    {
+     "id": 175,
+     "kind": "announcement",
+     "time_phrase": "Sunday 27 Dec, 6:30 am",
+     "start": "2026-12-27T06:30",
+     "end": null,
+     "title_en": "Margazhi kolam competition",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "lift_b_today",
+   "category": "lift",
+   "area": "B",
+   "start": "2026-12-21T11:00",
+   "end": "2026-12-21T15:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    259
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "area"
+   ],
+   "title_en": "Block B lift maintenance",
+   "sources": [
+    {
+     "id": 259,
+     "kind": "announcement",
+     "time_phrase": "today 11 am to 3 pm",
+     "start": "2026-12-21T11:00",
+     "end": "2026-12-21T15:00",
+     "title_en": "Block B lift maintenance",
+     "area": "B",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "dec_dues",
+   "category": "payment",
+   "area": "",
+   "start": "2026-12-25T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    92
+   ],
+   "open_ended": false,
+   "deadline": true,
+   "lang": "en",
+   "form": "deadline",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "deadline"
+   ],
+   "title_en": "December maintenance due",
+   "sources": [
+    {
+     "id": 92,
+     "kind": "announcement",
+     "time_phrase": "pay by 25 Dec",
+     "start": "2026-12-25T00:00",
+     "end": null,
+     "title_en": "December maintenance due",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "pongal",
+   "category": "event",
+   "area": "",
+   "start": "2027-01-14T00:00",
+   "end": null,
+   "status": "active",
+   "in_digest": false,
+   "source_message_ids": [
+    235
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "year_boundary"
+   ],
+   "title_en": "Pongal celebration",
+   "sources": [
+    {
+     "id": 235,
+     "kind": "announcement",
+     "time_phrase": "14 Jan",
+     "start": "2027-01-14T00:00",
+     "end": null,
+     "title_en": "Pongal celebration",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "fogging",
+   "category": "maintenance",
+   "area": "",
+   "start": "2026-12-21T18:00",
+   "end": "2026-12-21T19:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    254
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [],
+   "title_en": "Mosquito fogging",
+   "sources": [
+    {
+     "id": 254,
+     "kind": "announcement",
+     "time_phrase": "tomorrow evening 6 to 7 pm",
+     "start": "2026-12-21T18:00",
+     "end": "2026-12-21T19:00",
+     "title_en": "Mosquito fogging",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "gbm",
+   "category": "event",
+   "area": "",
+   "start": "2026-12-20T10:00",
+   "end": null,
+   "status": "cancelled",
+   "in_digest": false,
+   "source_message_ids": [
+    96,
+    226
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "en",
+   "form": "absolute",
+   "kinds": [
+    "announcement",
+    "cancellation"
+   ],
+   "situations": [
+    "cancel",
+    "postpone",
+    "past"
+   ],
+   "title_en": "General body meeting",
+   "sources": [
+    {
+     "id": 96,
+     "kind": "announcement",
+     "time_phrase": "Sunday 20 Dec at 10 am",
+     "start": "2026-12-20T10:00",
+     "end": null,
+     "title_en": "General body meeting",
+     "area": "",
+     "in_window": true
+    },
+    {
+     "id": 226,
+     "kind": "cancellation",
+     "time_phrase": "Tomorrow's",
+     "start": "2026-12-20T00:00",
+     "end": null,
+     "title_en": "General body meeting cancelled",
+     "area": "",
+     "in_window": true
+    }
+   ]
+  },
+  {
+   "key": "tank_c_tamil",
+   "category": "water",
+   "area": "C",
+   "start": "2026-12-21T10:00",
+   "end": "2026-12-21T13:00",
+   "status": "active",
+   "in_digest": true,
+   "source_message_ids": [
+    252
+   ],
+   "open_ended": false,
+   "deadline": false,
+   "lang": "regional",
+   "form": "relative",
+   "kinds": [
+    "announcement"
+   ],
+   "situations": [
+    "area"
+   ],
+   "title_en": "Block C tank cleaning",
+   "sources": [
+    {
+     "id": 252,
+     "kind": "announcement",
+     "time_phrase": "Naalai (tomorrow) 10 am – 1 pm",
+     "start": "2026-12-21T10:00",
+     "end": "2026-12-21T13:00",
+     "title_en": "Block C tank cleaning",
+     "area": "C",
+     "in_window": true
+    }
+   ]
+  }
+ ],
+ "chat": "chennai_apartment_us_ios",
+ "group": "Chennai apartment",
+ "language": "English + Tamil words",
+ "format": "us_ios12",
+ "situations": "iOS month-first export, morning as-of, '23 and 24 Dec', rain alert with a same-day deadline, cancelled meeting with 'new date will be informed', Tamil words",
+ "analysed_from": "2026-11-21T00:00",
+ "out_of_scope": [],
+ "distractors": {
+  "system": [
+   1
+  ],
+  "ad": [
+   2,
+   41,
+   46,
+   53,
+   76,
+   106,
+   232,
+   239
+  ],
+  "chitchat": [
+   3,
+   5,
+   7,
+   14,
+   18,
+   21,
+   22,
+   24,
+   25,
+   26,
+   28,
+   31,
+   32,
+   33,
+   34,
+   37,
+   39,
+   50,
+   56,
+   60,
+   62,
+   65,
+   67,
+   68,
+   69,
+   70,
+   74,
+   79,
+   81,
+   83,
+   89,
+   90,
+   93,
+   94,
+   95,
+   107,
+   114,
+   115,
+   116,
+   117,
+   119,
+   121,
+   124,
+   129,
+   134,
+   135,
+   137,
+   141,
+   142,
+   144,
+   147,
+   148,
+   151,
+   155,
+   157,
+   158,
+   162,
+   166,
+   168,
+   169,
+   172,
+   174,
+   180,
+   184,
+   186,
+   187,
+   188,
+   190,
+   192,
+   195,
+   196,
+   197,
+   199,
+   201,
+   202,
+   209,
+   212,
+   213,
+   215,
+   216,
+   224,
+   227,
+   233,
+   236,
+   241,
+   244,
+   247,
+   253
+  ],
+  "question": [
+   4,
+   9,
+   11,
+   23,
+   29,
+   35,
+   48,
+   61,
+   64,
+   75,
+   111,
+   113,
+   125,
+   126,
+   127,
+   133,
+   182,
+   185,
+   210,
+   211,
+   217,
+   223,
+   225,
+   245,
+   246,
+   256,
+   257
+  ],
+  "complaint": [
+   6,
+   15,
+   36,
+   42,
+   77,
+   118,
+   145,
+   146,
+   163,
+   165,
+   173,
+   193,
+   200,
+   214,
+   249
+  ],
+  "greeting": [
+   8,
+   10,
+   12,
+   16,
+   17,
+   27,
+   38,
+   40,
+   44,
+   54,
+   57,
+   58,
+   66,
+   72,
+   78,
+   82,
+   85,
+   91,
+   98,
+   104,
+   105,
+   108,
+   109,
+   112,
+   123,
+   131,
+   132,
+   139,
+   149,
+   153,
+   156,
+   160,
+   183,
+   189,
+   191,
+   198,
+   206,
+   208,
+   222,
+   229,
+   231,
+   237,
+   238,
+   243,
+   250,
+   260
+  ],
+  "forward": [
+   13,
+   47,
+   52,
+   59,
+   63,
+   86,
+   122,
+   128,
+   138,
+   154,
+   171,
+   178,
+   221,
+   228,
+   242,
+   251
+  ],
+  "deleted": [
+   19,
+   20,
+   30,
+   55,
+   71,
+   80,
+   87,
+   88,
+   120,
+   130,
+   143,
+   150,
+   159,
+   203,
+   204,
+   219,
+   248
+  ],
+  "media": [
+   43,
+   45,
+   49,
+   51,
+   73,
+   84,
+   97,
+   99,
+   100,
+   101,
+   102,
+   103,
+   110,
+   136,
+   140,
+   152,
+   161,
+   164,
+   167,
+   170,
+   176,
+   177,
+   179,
+   205,
+   218,
+   220,
+   230,
+   234,
+   240,
+   258
+  ],
+  "rumour": [
+   255
+  ]
+ },
+ "planted_distractors": [
+  {
+   "id": 210,
+   "type": "question"
+  },
+  {
+   "id": 255,
+   "type": "rumour"
+  }
+ ],
+ "pii": [
+  "98400 12345",
+  "Lakshmi"
+ ]
+}

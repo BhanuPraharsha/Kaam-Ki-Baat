@@ -214,7 +214,7 @@ class BedrockMantleProvider:
         SigV4Auth(self._session.get_credentials(), "bedrock-mantle", self.region).add_auth(req)
         r = urllib.request.Request(url, data=data, headers=dict(req.headers), method="POST")
         try:
-            with urllib.request.urlopen(r, timeout=300) as resp:
+            with urllib.request.urlopen(r, timeout=float(os.environ.get("LLM_TIMEOUT", 120))) as resp:
                 return json.loads(resp.read())
         except urllib.error.HTTPError as e:
             raise RuntimeError(f"bedrock-mantle {e.code}: {e.read().decode()[:300]}") from e
@@ -396,8 +396,11 @@ def _fix_kind(n: Notice, texts: dict[int, str]) -> None:
         n.kind = "cancellation"
 
 
-def _extract_chunk(chunk: list[Message], provider: Provider, n: int) -> list[dict] | None:
+def _extract_chunk(chunk: list[Message], provider: Provider, n: int, deadline: float | None = None) -> list[dict] | None:
     for attempt in (1, 2):
+        if deadline is not None and time.monotonic() > deadline:
+            log.warning("chunk %s skipped: out of time", n)
+            return None
         try:
             return _cached_call(provider, SYSTEM_PROMPT, build_user_prompt(chunk))
         except Exception as e:  # noqa: BLE001 - one bad chunk must not kill the job
@@ -412,11 +415,14 @@ def extract_notices(
     min_confidence: float = 0.4,
     parallel: int | None = None,
     on_chunk: Callable[[int, int], None] | None = None,
+    deadline: float | None = None,
 ) -> tuple[list[Notice], dict]:
     """Run the model over messages in chunks. Returns (notices, stats).
 
     Chunks are independent, so up to `parallel` (env LLM_PARALLEL, default 4) run at once; results are
-    still combined in chronological order. `on_chunk(done, total)` reports progress.
+    still combined in chronological order. `on_chunk(done, total)` reports progress. No new model call starts
+    after `deadline` (a time.monotonic() value); those chunks count as failed, so a slow model ends the job with
+    what it has instead of running into the Lambda time limit.
     """
     parallel = max(1, parallel or int(os.environ.get("LLM_PARALLEL", 4)))
     chunks = [messages[i : i + chunk_size] for i in range(0, len(messages), chunk_size)]
@@ -426,7 +432,7 @@ def extract_notices(
     results: list[list[dict] | None] = [None] * len(chunks)
     done = 0
     with ThreadPoolExecutor(max_workers=parallel) as pool:
-        futures = {pool.submit(_extract_chunk, c, provider, i + 1): i for i, c in enumerate(chunks)}
+        futures = {pool.submit(_extract_chunk, c, provider, i + 1, deadline): i for i, c in enumerate(chunks)}
         for fut in as_completed(futures):
             results[futures[fut]] = fut.result()
             done += 1

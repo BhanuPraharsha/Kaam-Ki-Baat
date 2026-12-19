@@ -76,11 +76,11 @@ flowchart LR
 
 | Step | Module | What it does |
 |---|---|---|
-| Parse | `parser.py` | Android and iOS export formats, multi-line messages, system lines, `.zip` exports |
-| Pre-filter | `prefilter.py` | Drops greetings, media, deleted, emoji-only and link-only messages; anything with a notice signal (*paani, bijli, band, kal, 10 se 2, GRAP, dues…*) is always kept |
-| Anonymise | `anonymise.py` | Names → `Resident N`, flat numbers kept (they say which tower is affected), phones / emails / UPI IDs masked |
+| Parse | `parser.py` | Android and iOS export formats, multi-line messages, system lines, `.zip` exports, UTF-8 or UTF-16 (a chat re-saved in Windows Notepad). Only the last 30 days (`ANALYSE_DAYS`, at most `MAX_CANDIDATES` messages) go on to the model: older messages cannot change the next two days |
+| Pre-filter | `prefilter.py` | Drops greetings, media, deleted, emoji-only and link-only messages; anything with a notice signal (*paani, bijli, band, kal, 10 se 2, GRAP, dues…*, also in Devanagari: *कल पानी बंद*) is always kept |
+| Anonymise | `anonymise.py` | Names → `Resident N`, flat numbers kept (they say which tower is affected), phones (mobile and landline, any spacing, `+91` / `0` prefixes) / emails / UPI IDs masked |
 | Extract | `extractor.py` | Amazon Bedrock with a JSON-schema response: category, kind (announcement / update / cancellation / reminder), English and Hindi title, the exact time phrase, affected towers, action to take, and exact quotes that code uses to find the source messages |
-| Dates | `dates.py` | Deterministic Hinglish resolver (*aaj, kal, parso, subah, dopahar, shaam, raat, somvar…ravivar, 24 Dec, 24/12, 10 se 2, … tak*). The model's reading and the code's reading are compared: `confirmed`, `inferred` or `needs_review` |
+| Dates | `dates.py` | Deterministic Hinglish resolver (*aaj, kal, parso, subah, dopahar, shaam, raat, somvar…ravivar, 24 Dec, 24/12, 10 se 2, … tak*, day ranges like *20 se 31 Dec*, and the same words in Devanagari via `hindi.py`). The model's reading and the code's reading are compared: `confirmed`, `inferred` or `needs_review` |
 | Merge | `merge.py` | One notice per real event. A cancellation only counts if the original message says so, and only applies to the matching event |
 | Digest | `digest.py` | Upcoming items first, then cancellations and deadlines; rendered from templates in English and Hindi. Things already in effect only count if posted in the last 3 days |
 | Calendar | `ics.py` | iCalendar file (RFC 5545) with reminders, Hindi or English |
@@ -141,6 +141,7 @@ Needs the AWS SAM CLI and Node.js 22+. The stack goes to `ap-south-1`; Bedrock c
 cd backend
 sam build && sam deploy                      # prints ApiUrl
 python ../scripts/e2e_upload.py <ApiUrl>     # end-to-end check with the sample chat
+python ../scripts/smoke_test.py <ApiUrl>     # error paths, limits, CORS, calendar checks + one full run
 
 # 2. Web app on AWS Amplify (Gen 3) — run every amplifygen3 command from web/
 cd ../web
@@ -166,6 +167,9 @@ Local web development: `cp web/.env.example web/.env.local`, then `cd web && npm
 | `BEDROCK_REGION` | `us-east-1` | Region of the Bedrock endpoint |
 | `AWS_REGION` | `ap-south-1` | Region for the rest of the stack |
 | `LLM_CHUNK_SIZE` | `40` | Messages per model call |
+| `LLM_TIMEOUT` | `120` | Seconds before one model call is given up |
+| `ANALYSE_DAYS` | `30` | Only messages from the last N days (whole days) go to the model |
+| `MAX_CANDIDATES` | `2000` | At most this many messages (the newest) go to the model, so a job stays well inside the 10-minute Lambda limit |
 | `DIGEST_HORIZON_HOURS` | `48` | How far ahead the digest looks |
 | `DIGEST_LIMIT` | `6` | Maximum lines in the digest |
 | `LLM_CACHE_DIR` | unset | Development only: reuse model answers for identical prompts |
@@ -174,7 +178,8 @@ Local web development: `cp web/.env.example web/.env.local`, then `cd web && npm
 
 - `data/samples/society_dec.txt` — 400-message synthetic December chat (Android export format). All names, flats and numbers are invented. Regenerate with `python scripts/make_sample_chat.py`.
 - `data/samples/society_dec.labels.json` — the 10 notices a correct system should find, including repeats, a cancellation, a postponement and the expected digest items.
-- `backend/tests/` — 60 unit tests: parser formats, pre-filter, anonymiser, Hinglish date phrases, merge rules (including *"AGM postponed must not cancel the Christmas party"*), quote → message lookup, digest rendering and timeline (old notices stay out), calendar files, spoken text, scoring, Lambda handlers.
+- `backend/tests/` — 147 unit tests: parser formats and encodings, pre-filter, anonymiser, Hinglish and Devanagari date phrases, day ranges, merge rules (including *"AGM postponed must not cancel the Christmas party"*), quote → message lookup, digest rendering and timeline (old notices stay out), calendar files, spoken text, scoring, Lambda handlers (job claim, stuck jobs, readable errors, input validation).
+- `scripts/smoke_test.py <ApiUrl>` — checks the deployed API: bad input → 400/404, S3 refuses files over 5 MB, a non-WhatsApp file and a broken zip fail with a readable message, CORS preflight, calendar `?n=` checks, and one full run on the zipped sample.
 
 ### Accuracy (P4)
 
@@ -240,6 +245,7 @@ scripts/          sample-chat generator, end-to-end API check, accuracy evaluati
 ## Limitations
 
 - WhatsApp has no bot access to groups, so the input is an exported chat file (a live Telegram bot is planned).
+- Long chats: only the last 30 days (at most 2,000 messages after filtering) are read; the page says so when older messages were skipped. If the model is slow or fails for part of the chat, the job still finishes with what was read and the page warns that a notice may be missing; if it fails completely, the job fails with a clear message instead of an empty digest.
 - The web app has no login: anyone with a result link can open it. Uploads are deleted from S3 as soon as they are processed (1-day expiry as a backstop) and results are kept for 7 days.
 - Model output can be wrong. Dates are checked by code and flagged for review when the model and the code disagree, and cancellations need proof in the original message, but always check the original notice for anything important.
 
